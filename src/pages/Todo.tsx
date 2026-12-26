@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CheckSquare, Square, Trash2, Plus, AlertCircle, Clock } from 'lucide-react';
+import { CheckSquare, Square, Trash2, Plus, Clock } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { cn } from '../lib/utils';
 import { format } from 'date-fns';
@@ -37,158 +37,167 @@ export default function Todo() {
   };
 
   const toggleComplete = async (id: string, current: boolean) => {
-    setTodos(todos.map(t => t.id === id ? { ...t, completed: !current } : t));
+    setTodos(todos.map((t) => (t.id === id ? { ...t, completed: !current } : t)));
     await supabase.from('todos').update({ completed: !current }).eq('id', id);
   };
 
   const deleteTodo = async (id: string) => {
-    setTodos(todos.filter(t => t.id !== id));
+    setTodos(todos.filter((t) => t.id !== id));
     await supabase.from('todos').delete().eq('id', id);
   };
 
   return (
-    <div className="space-y-6 flex flex-col h-full font-sans text-slate-100">
-      {/* Header */}
-      <div className="flex justify-between items-center bg-slate-900 border-b border-slate-800 px-4 md:px-8 py-4 -mx-4 md:-mx-8 -mt-4 md:-mt-8 mb-4 shrink-0">
-        <div className="flex items-center space-x-2 text-indigo-400">
-          <CheckSquare className="w-5 h-5 font-bold" />
-          <h1 className="text-xs font-bold uppercase tracking-wider text-slate-100">To-Do Tasks</h1>
-        </div>
+    <div className="space-y-6 font-sans">
+      <div>
+        <p className="text-xs font-medium text-[#6B7280]">Personal checklist</p>
+        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#111111] font-display mt-0.5">
+          Tasks
+        </h1>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Add new task form */}
-        <div className="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-xl p-6 h-fit sticky top-0 shadow-sm">
-          <h2 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4">Add New Task</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 surface-card lg:sticky lg:top-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#111111] font-display">Add task</h2>
           <form onSubmit={handleAdd} className="space-y-4">
-            <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1 mb-1 block">Task Title</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#3F3F46] block">Title</label>
               <input
                 type="text"
                 required
                 value={newTask.title}
-                onChange={e => setNewTask({...newTask, title: e.target.value})}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded text-sm focus:ring-1 focus:ring-indigo-500 outline-none text-slate-100 transition-colors"
+                onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                className="w-full min-h-[42px] px-3.5 py-2.5 bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#18181B]/20 rounded-xl text-sm text-[#111111] placeholder-[#9CA3AF] focus:outline-none transition-all"
                 placeholder="What needs to be done?"
               />
             </div>
-            <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1 mb-1 block">Description (Optional)</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#3F3F46] block">Description</label>
               <textarea
                 value={newTask.description}
-                onChange={e => setNewTask({...newTask, description: e.target.value})}
+                onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
                 rows={3}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded text-sm focus:ring-1 focus:ring-indigo-500 outline-none resize-none text-slate-100 transition-colors"
-                placeholder="Details..."
+                className="w-full px-3.5 py-2.5 bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#18181B]/20 rounded-xl text-sm text-[#111111] placeholder-[#9CA3AF] focus:outline-none resize-none transition-all"
+                placeholder="Optional details"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1 mb-1 block">Priority</label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#3F3F46] block">Priority</label>
                 <select
                   value={newTask.priority}
-                  onChange={e => setNewTask({...newTask, priority: e.target.value})}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded text-sm focus:ring-1 focus:ring-indigo-500 outline-none text-slate-100"
+                  onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
+                  className="w-full min-h-[40px] px-3 py-2 bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#18181B]/20 rounded-xl text-xs text-[#111111] focus:outline-none"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
                   <option value="high">High</option>
                 </select>
               </div>
-              <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1 mb-1 block">Due Date</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#3F3F46] block">Due date</label>
                 <input
                   type="date"
                   value={newTask.due_date}
-                  onChange={e => setNewTask({...newTask, due_date: e.target.value})}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded text-sm focus:ring-1 focus:ring-indigo-500 outline-none text-slate-400"
+                  onChange={(e) => setNewTask({ ...newTask, due_date: e.target.value })}
+                  className="w-full min-h-[40px] px-3 py-2 bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#18181B]/20 rounded-xl text-xs text-[#111111] focus:outline-none"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={adding || !newTask.title.trim()}
-              className="w-full flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded font-medium text-sm transition-colors mt-2"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-white rounded-2xl font-semibold text-sm transition-colors"
             >
-              <Plus className="w-4 h-4 mr-2" />
-              {adding ? 'Adding...' : 'Add Task'}
+              <Plus className="w-4 h-4" />
+              <span>{adding ? 'Adding...' : 'Add task'}</span>
             </button>
           </form>
         </div>
 
-        {/* Task List */}
-        <div className="lg:col-span-2 space-y-3">
+        <div className="lg:col-span-8">
           {loading ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-slate-500 font-bold uppercase tracking-widest text-xs">
+            <div className="bg-white rounded-3xl p-10 text-center text-[#9CA3AF] text-sm surface-card">
               Loading tasks...
             </div>
           ) : todos.length === 0 ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 flex flex-col items-center justify-center text-center">
-              <CheckSquare className="w-12 h-12 text-slate-800 mb-4" />
-              <h3 className="text-slate-300 font-bold mb-1">No tasks found</h3>
-              <p className="text-slate-500 text-sm">Create your first task using the form.</p>
+            <div className="bg-white rounded-3xl p-14 flex flex-col items-center justify-center text-center surface-card space-y-2">
+              <CheckSquare className="w-8 h-8 text-[#D4D4D8]" />
+              <h3 className="text-[#111111] font-semibold text-base">No tasks yet</h3>
+              <p className="text-[#6B7280] text-xs">Create your first task using the form.</p>
             </div>
           ) : (
-            todos.map((todo) => (
-              <div 
-                key={todo.id} 
-                className={cn(
-                  "bg-slate-900 border rounded-xl p-4 transition-all flex items-start group",
-                  todo.completed ? "border-slate-800 opacity-60" : "border-slate-700 hover:border-slate-600 shadow-sm"
-                )}
-              >
-                <button 
-                  onClick={() => toggleComplete(todo.id, todo.completed)}
-                  className="text-slate-400 hover:text-indigo-400 mr-4 mt-0.5 shrink-0 transition-colors"
+            <div className="bg-white rounded-3xl surface-card divide-y divide-black/[0.05] overflow-hidden">
+              {todos.map((todo) => (
+                <div
+                  key={todo.id}
+                  className={cn(
+                    'p-4 sm:p-5 transition-colors flex items-start gap-3.5 group hover:bg-[#FAFAFB]',
+                    todo.completed && 'opacity-60'
+                  )}
                 >
-                  {todo.completed ? <CheckSquare className="w-5 h-5 text-indigo-500" /> : <Square className="w-5 h-5" />}
-                </button>
-                
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between">
-                    <h4 className={cn("text-sm font-bold truncate pr-4", todo.completed ? "text-slate-500 line-through" : "text-slate-200")}>
-                      {todo.title}
-                    </h4>
-                    <div className="flex items-center space-x-2 shrink-0">
-                       <span className={cn(
-                         "inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest",
-                         todo.priority === 'high' ? "bg-rose-500/10 text-rose-400" :
-                         todo.priority === 'medium' ? "bg-amber-500/10 text-amber-400" :
-                         "bg-emerald-500/10 text-emerald-400"
-                       )}>
-                         {todo.priority}
-                       </span>
+                  <button
+                    onClick={() => toggleComplete(todo.id, todo.completed)}
+                    className="text-[#A1A1AA] hover:text-[#111111] mt-0.5 shrink-0 transition-colors"
+                    aria-label={todo.completed ? 'Mark incomplete' : 'Mark complete'}
+                  >
+                    {todo.completed ? (
+                      <CheckSquare className="w-5 h-5 text-[#18181B]" />
+                    ) : (
+                      <Square className="w-5 h-5" />
+                    )}
+                  </button>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <h4
+                        className={cn(
+                          'text-sm font-semibold',
+                          todo.completed ? 'text-[#9CA3AF] line-through' : 'text-[#111111]'
+                        )}
+                      >
+                        {todo.title}
+                      </h4>
+                      <span
+                        className={cn(
+                          'text-[11px] font-semibold capitalize shrink-0',
+                          todo.priority === 'high'
+                            ? 'text-[#DC2626]'
+                            : todo.priority === 'medium'
+                            ? 'text-[#D97706]'
+                            : 'text-[#16A34A]'
+                        )}
+                      >
+                        {todo.priority}
+                      </span>
+                    </div>
+
+                    {todo.description && (
+                      <p className="text-xs mt-1 text-[#6B7280] leading-relaxed">
+                        {todo.description}
+                      </p>
+                    )}
+
+                    <div className="flex items-center mt-2 text-[11px] text-[#9CA3AF] gap-3 tabular-nums">
+                      {todo.due_date && (
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          Due {format(new Date(todo.due_date), 'MMM d, yyyy')}
+                        </span>
+                      )}
+                      {todo.created_at && <span>Added {format(new Date(todo.created_at), 'MMM d')}</span>}
                     </div>
                   </div>
-                  
-                  {todo.description && (
-                    <p className={cn("text-xs mt-1.5 line-clamp-2", todo.completed ? "text-slate-600" : "text-slate-400")}>
-                      {todo.description}
-                    </p>
-                  )}
-                  
-                  <div className="flex items-center mt-3 text-xs text-slate-500 space-x-4">
-                    {todo.due_date && (
-                      <div className="flex items-center">
-                        <Clock className="w-3.5 h-3.5 mr-1" />
-                        <span>Due {format(new Date(todo.due_date), 'MMM d, yyyy')}</span>
-                      </div>
-                    )}
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity">
-                      Added {format(new Date(todo.created_at), 'MMM d')}
-                    </span>
-                  </div>
+
+                  <button
+                    onClick={() => deleteTodo(todo.id)}
+                    className="p-2 text-[#A1A1AA] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded-xl transition-colors shrink-0"
+                    title="Delete task"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
-                
-                <button 
-                  onClick={() => deleteTodo(todo.id)}
-                  className="ml-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-slate-800 rounded transition-colors opacity-0 group-hover:opacity-100 shrink-0"
-                  title="Delete task"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))
+              ))}
+            </div>
           )}
         </div>
       </div>

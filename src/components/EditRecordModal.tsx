@@ -12,7 +12,9 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -34,17 +36,20 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
       if (type === 'imgbb') table = 'imgbb_api_keys';
       if (type === 'freeimg') table = 'freeimg_api_keys';
 
-      // Clean metadata before sending
       const dataToSave = { ...formData };
       delete dataToSave.created_at;
       delete dataToSave._vault_category;
       delete dataToSave._type;
 
       const { error: dbError } = await supabase.from(table).update(dataToSave).eq('id', account.id);
-      
       if (dbError) throw dbError;
-      
-      logActivity('UPDATE', type.toUpperCase(), `Updated ${type.replace('_', ' ')} record "${formData.name || formData.email || account.id}"`, `Fields updated in ${table}`);
+
+      logActivity(
+        'UPDATE',
+        String(type).toUpperCase(),
+        `Updated ${String(type).replace('_', ' ')} record "${formData.name || formData.email || account.id}"`,
+        `Fields updated in ${table}`
+      );
 
       onSave(dataToSave);
     } catch (err: any) {
@@ -54,60 +59,54 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
     }
   };
 
-  const excludeFields = ['id', 'created_at'];
+  const excludeFields = ['id', 'created_at', '_type', '_vault_category'];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full max-w-2xl flex flex-col font-sans max-h-[90vh]">
-        
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-slate-800 shrink-0">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs overflow-y-auto font-sans">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden text-[#111111]">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-black/[0.06] shrink-0">
           <div>
-            <h2 className="text-xl font-bold text-slate-100">Edit Record</h2>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-1">
-              Modifying {type.toUpperCase().replace('_', ' ')} Entry
-            </p>
+            <h2 className="text-base font-semibold text-[#111111] font-display">Edit Record</h2>
+            <p className="text-xs text-[#6B7280] capitalize">{String(type).replace('_', ' ')}</p>
           </div>
-          <button onClick={onClose} className="p-2.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 hover:border-slate-700 border border-transparent rounded transition-all">
-            <X className="w-5 h-5" />
+          <button
+            onClick={onClose}
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#6B7280] hover:text-[#111111] hover:bg-[#F5F5F7] rounded-full transition-colors"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
         <div className="overflow-y-auto p-6 space-y-4">
           {error && (
-            <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded flex items-center mb-4">
-              <ShieldAlert className="w-5 h-5 mr-3 shrink-0" />
-              <p className="text-sm">{error}</p>
+            <div className="p-3 bg-[#FEF2F2] text-[#DC2626] rounded-2xl flex items-center gap-2 text-xs font-medium">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <p>{error}</p>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Status Field */}
-            <div className="flex flex-col gap-1.5 sm:col-span-2 bg-slate-950/80 p-3 rounded-lg border border-slate-800">
-              <label className="text-[10px] font-bold text-teal-400 uppercase tracking-widest pl-1">
-                Account Status (Complete / Uncompleted)
-              </label>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label className="text-xs font-semibold text-[#3F3F46]">Status</label>
               <select
                 name="status"
                 value={formData.status || 'Uncompleted'}
                 onChange={handleChange}
-                className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded text-sm font-semibold focus:ring-1 focus:ring-indigo-500 outline-none text-slate-100 font-sans"
+                className="w-full min-h-[42px] px-3.5 py-2 bg-[#F5F5F7] rounded-xl text-sm font-medium text-[#111111] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#18181B]/20"
               >
-                <option value="Uncompleted">Uncompleted</option>
+                <option value="Uncompleted">Pending</option>
                 <option value="Complete">Complete</option>
               </select>
             </div>
 
             {Object.keys(account).map((key) => {
               if (excludeFields.includes(key) || key === 'status') return null;
-              
-              const isNote = key === 'note';
-              const isPassword = key.includes('password') || key.includes('pass') || key.includes('code');
+
+              const isNote = key === 'note' || key === 'description';
 
               return (
-                <div key={key} className={cn("flex flex-col gap-1.5", isNote ? "sm:col-span-2" : "")}>
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-1">
+                <div key={key} className={cn('flex flex-col gap-1.5', isNote && 'sm:col-span-2')}>
+                  <label className="text-xs font-semibold text-[#3F3F46] capitalize">
                     {key.replace(/_/g, ' ')}
                   </label>
                   {isNote ? (
@@ -115,16 +114,16 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
                       name={key}
                       value={formData[key] || ''}
                       onChange={handleChange}
-                      rows={4}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-sm focus:ring-1 focus:ring-indigo-500 outline-none resize-none text-slate-100 font-sans"
+                      rows={3}
+                      className="w-full px-3.5 py-2.5 bg-[#F5F5F7] rounded-xl text-sm text-[#111111] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#18181B]/20 resize-none"
                     />
                   ) : (
                     <input
-                      type={isPassword ? 'text' : 'text'}
+                      type="text"
                       name={key}
                       value={formData[key] || ''}
                       onChange={handleChange}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-sm focus:ring-1 focus:ring-indigo-500 outline-none text-slate-100 font-sans"
+                      className="w-full min-h-[42px] px-3.5 py-2 bg-[#F5F5F7] rounded-xl text-sm text-[#111111] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#18181B]/20"
                     />
                   )}
                 </div>
@@ -133,21 +132,20 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="p-6 border-t border-slate-800 flex justify-end shrink-0">
-          <button 
-            onClick={onClose} 
-            className="px-4 py-2 text-slate-400 hover:text-slate-200 transition-colors text-sm font-semibold mr-4"
+        <div className="px-6 py-4 border-t border-black/[0.06] flex justify-end gap-2 shrink-0">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-[#52525B] hover:text-[#111111] bg-[#F5F5F7] hover:bg-[#E5E5EA] rounded-full text-xs font-semibold transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={loading}
-            className="flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded font-medium text-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-white rounded-full font-semibold text-xs transition-colors"
           >
-            <Save className="w-4 h-4 mr-2" />
-            {loading ? 'Saving...' : 'Save Changes'}
+            <Save className="w-3.5 h-3.5" />
+            <span>{loading ? 'Saving...' : 'Save changes'}</span>
           </button>
         </div>
       </div>

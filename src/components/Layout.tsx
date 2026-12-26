@@ -1,5 +1,29 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Database, Search, LogOut, ShieldCheck, Mail, Facebook, Menu, X, Github, ShieldAlert, Phone, CheckSquare, Send, Triangle, Layers, Sparkles, Download, Smartphone, Image, FolderKanban, Terminal, Fingerprint, Clock, Shield, Bookmark } from 'lucide-react';
+import {
+  Database,
+  Search,
+  LogOut,
+  Mail,
+  Facebook,
+  Menu,
+  X,
+  Github,
+  ShieldAlert,
+  Phone,
+  CheckSquare,
+  Send,
+  Triangle,
+  LayoutGrid,
+  Download,
+  Smartphone,
+  Image,
+  FolderKanban,
+  Activity,
+  Fingerprint,
+  Clock,
+  Bookmark,
+  ShieldCheck,
+} from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
 import BiometricSettingsModal from './BiometricSettingsModal';
@@ -20,7 +44,9 @@ export default function Layout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const checkStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
+    const checkStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true;
     setIsStandalone(checkStandalone);
 
     const handleBeforeInstallPrompt = (e: any) => {
@@ -49,80 +75,89 @@ export default function Layout() {
 
   const navGroups = [
     {
-      title: 'Dashboard & Core',
+      title: 'Workspace',
       items: [
-        { name: 'Overview', href: '/', icon: Layers, badge: 'Hub' },
-        { name: 'Terminal Logs', href: '/logs', icon: Terminal, color: 'text-emerald-400', badge: 'Audit' },
-        { name: 'Task Manager', href: '/tasks', icon: CheckSquare },
-        { name: 'Data Vault', href: '/data-vault', icon: Bookmark, color: 'text-cyan-400', badge: 'Vault' },
-        { name: 'Universal Search', href: '/search', icon: Search, badge: 'All' },
-      ]
+        { name: 'Overview', href: '/', icon: LayoutGrid },
+        { name: 'Universal Search', href: '/search', icon: Search },
+        { name: 'Data Vault', href: '/data-vault', icon: Bookmark },
+        { name: 'Tasks', href: '/tasks', icon: CheckSquare },
+        { name: 'Activity Logs', href: '/logs', icon: Activity },
+      ],
     },
     {
-      title: 'Cloud & DevOps',
+      title: 'Cloud & Keys',
       items: [
-        { name: 'Add Project', href: '/add-project', icon: FolderKanban, color: 'text-indigo-400', badge: 'New' },
-        { name: 'ImgBB API Vault', href: '/imgbb', icon: Image, color: 'text-teal-400', badge: 'Teal' },
-        { name: 'FreeImg Host Vault', href: '/freeimg', icon: Image, color: 'text-amber-400', badge: 'Flame' },
-        { name: 'Add Vercel', href: '/add-vercel', icon: Triangle, color: 'text-purple-400' },
-        { name: 'Add Supabase', href: '/add-supabase', icon: Database, color: 'text-emerald-400' },
-        { name: 'Add Github', href: '/add-github', icon: Github, color: 'text-slate-300' },
-        { name: 'Add Brevo', href: '/add-brevo', icon: Send, color: 'text-teal-400' },
-      ]
+        { name: 'Projects', href: '/add-project', icon: FolderKanban },
+        { name: 'ImgBB Keys', href: '/imgbb', icon: Image },
+        { name: 'FreeImg Keys', href: '/freeimg', icon: Image },
+        { name: 'Vercel Cloud', href: '/add-vercel', icon: Triangle },
+        { name: 'Supabase DB', href: '/add-supabase', icon: Database },
+        { name: 'GitHub', href: '/add-github', icon: Github },
+        { name: 'Brevo Mail', href: '/add-brevo', icon: Send },
+      ],
     },
     {
-      title: 'Socials & Comms',
+      title: 'Accounts',
       items: [
-        { name: 'Add Facebook', href: '/add-fb', icon: Facebook, color: 'text-blue-400' },
-        { name: 'Add Special FB', href: '/add-special-fb', icon: ShieldAlert, color: 'text-rose-400' },
-        { name: 'Add Gmail', href: '/add-gmail', icon: Mail, color: 'text-red-400' },
-        { name: 'Add Special Gmail', href: '/add-special-gmail', icon: ShieldAlert, color: 'text-rose-400' },
-        { name: 'Add Contact', href: '/add-contact', icon: Phone, color: 'text-amber-400' },
-      ]
-    }
+        { name: 'Facebook', href: '/add-fb', icon: Facebook },
+        { name: 'Special FB', href: '/add-special-fb', icon: ShieldAlert },
+        { name: 'Gmail', href: '/add-gmail', icon: Mail },
+        { name: 'Special Gmail', href: '/add-special-gmail', icon: ShieldAlert },
+        { name: 'Contacts', href: '/add-contact', icon: Phone },
+      ],
+    },
+  ];
+
+  const mobileDockItems = [
+    { name: 'Home', href: '/', icon: LayoutGrid },
+    { name: 'Vault', href: '/data-vault', icon: Bookmark },
+    { name: 'Search', href: '/search', icon: Search },
+    { name: 'Tasks', href: '/tasks', icon: CheckSquare },
   ];
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-950 text-slate-100 font-sans">
-      {/* Mobile Sidebar Backdrop */}
+    <div className="flex h-screen w-full overflow-hidden bg-[#F5F5F7] text-[#111111] font-sans">
       {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 md:hidden animate-fade-in" 
+        <div
+          className="fixed inset-0 bg-black/25 backdrop-blur-xs z-40 md:hidden transition-opacity"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
-      <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-[270px] flex-shrink-0 bg-slate-900/95 md:bg-slate-900/80 backdrop-blur-xl border-r border-slate-800/80 flex flex-col transform transition-transform duration-300 md:relative md:translate-x-0 shadow-2xl md:shadow-none",
-        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-      )}>
-        {/* Brand Header */}
-        <div className="p-5 border-b border-slate-800/80 flex flex-col items-start bg-gradient-to-b from-indigo-950/20 to-transparent">
-          <div className="flex items-center w-full justify-between">
-            <Link to="/" className="flex items-center space-x-3 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-teal-400 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
-                <Sparkles className="w-5 h-5 text-white" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-extrabold tracking-tight text-white font-display flex items-center gap-1.5">
-                  ZX HUB <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-widest">PRO</span>
-                </span>
-                <span className="text-[11px] font-semibold text-slate-400 tracking-wide">Asset & Cloud Manager</span>
-              </div>
-            </Link>
-            <button className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800" onClick={() => setIsSidebarOpen(false)}>
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 w-[264px] flex-shrink-0 bg-white border-r border-black/[0.06] flex flex-col transform transition-transform duration-300 ease-out md:relative md:translate-x-0',
+          isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        )}
+      >
+        <div className="px-5 py-5 flex items-center justify-between border-b border-black/[0.05]">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-9 h-9 rounded-xl bg-[#18181B] flex items-center justify-center text-white font-display font-bold text-sm tracking-tight transition-transform group-hover:scale-[1.03]">
+              ZX
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="text-[15px] font-bold tracking-tight text-[#111111] font-display">
+                ZX Hub
+              </span>
+              <span className="text-[11px] font-medium text-[#6B7280]">
+                Asset Vault
+              </span>
+            </div>
+          </Link>
+          <button
+            className="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#6B7280] hover:text-[#111111] hover:bg-[#F5F5F7] transition-colors"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close navigation"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
-        
-        {/* Nav List */}
+
         <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto scroll-hide">
           {navGroups.map((group) => (
             <div key={group.title} className="space-y-1">
-              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-2 flex items-center justify-between">
-                <span>{group.title}</span>
+              <div className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-[0.06em] px-3 mb-1.5">
+                {group.title}
               </div>
               <div className="space-y-0.5">
                 {group.items.map((item) => {
@@ -132,29 +167,21 @@ export default function Layout() {
                       key={item.name}
                       to={item.href}
                       className={cn(
-                        "group flex items-center justify-between px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-150",
+                        'group flex items-center px-3 py-2.5 text-[13px] font-medium rounded-xl transition-colors duration-150',
                         isActive
-                          ? "bg-gradient-to-r from-indigo-600/20 to-purple-600/10 text-indigo-300 border border-indigo-500/30 shadow-sm"
-                          : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                          ? 'bg-[#18181B] text-white font-semibold'
+                          : 'text-[#52525B] hover:bg-[#F5F5F7] hover:text-[#111111]'
                       )}
                     >
-                      <div className="flex items-center min-w-0">
-                        <item.icon
-                          className={cn(
-                            "mr-3 flex-shrink-0 h-4 w-4 transition-colors",
-                            isActive ? "text-indigo-400" : (item.color || "text-slate-500 group-hover:text-slate-300")
-                          )}
-                        />
-                        <span className="truncate">{item.name}</span>
-                      </div>
-                      {item.badge && (
-                        <span className={cn(
-                          "ml-2 px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-md",
-                          isActive ? "bg-indigo-500/30 text-indigo-200" : "bg-slate-800 text-slate-400 group-hover:bg-slate-700"
-                        )}>
-                          {item.badge}
-                        </span>
-                      )}
+                      <item.icon
+                        className={cn(
+                          'mr-3 flex-shrink-0 h-[17px] w-[17px] transition-colors',
+                          isActive
+                            ? 'text-white'
+                            : 'text-[#9CA3AF] group-hover:text-[#111111]'
+                        )}
+                      />
+                      <span className="truncate">{item.name}</span>
                     </Link>
                   );
                 })}
@@ -162,136 +189,152 @@ export default function Layout() {
             </div>
           ))}
 
-          {/* PWA App Install & Status Card */}
-          <div className="px-3 pt-2">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-purple-950/20 to-slate-900/80 border border-indigo-500/30 shadow-lg relative overflow-hidden group">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+          {(deferredPrompt || isStandalone) && (
+            <div className="px-2 pt-1">
+              <div className="p-3.5 rounded-2xl bg-[#F5F5F7] space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#18181B] shadow-2xs shrink-0">
                     <Smartphone className="w-4 h-4" />
                   </div>
-                  <div>
-                    <span className="text-xs font-extrabold text-white block">ZX HUB PWA</span>
-                    <span className="text-[10px] font-semibold text-indigo-300 block">Offline Capable</span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#111111] truncate">Desktop & Mobile App</p>
+                    <p className="text-[11px] text-[#6B7280] truncate">
+                      {isStandalone ? 'Installed on device' : 'Ready to install'}
+                    </p>
                   </div>
                 </div>
-                {isStandalone ? (
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase">Active</span>
-                ) : (
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">Ready</span>
+                {deferredPrompt && (
+                  <button
+                    onClick={handleInstallClick}
+                    className="w-full py-2 px-3 bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Install App</span>
+                  </button>
                 )}
               </div>
-              
-              {deferredPrompt ? (
-                <button
-                  onClick={handleInstallClick}
-                  className="w-full mt-2 py-2 px-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-[11px] font-bold uppercase tracking-wider rounded-xl shadow-md flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Install Native App</span>
-                </button>
-              ) : isStandalone ? (
-                <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">Running as native standalone PWA on your device.</p>
-              ) : (
-                <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">Install via browser menu (Add to Home Screen) for instant offline vault access.</p>
-              )}
             </div>
-          </div>
+          )}
         </nav>
 
-        {/* Footer Profile & Logout */}
-        <div className="p-4 border-t border-slate-800/80 bg-slate-900/50 space-y-3">
-          <div className="flex items-center px-2 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800/60">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-500 to-indigo-500 flex items-center justify-center text-xs font-bold text-white shadow">
+        <div className="p-3.5 border-t border-black/[0.05] space-y-2.5 bg-white">
+          <div className="flex items-center px-2.5 py-2 rounded-xl bg-[#F5F5F7]">
+            <div className="w-8 h-8 rounded-full bg-[#18181B] flex items-center justify-center text-[11px] font-bold text-white shrink-0">
               ZX
             </div>
-            <div className="ml-3 min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-200 truncate">ZX Administrator</p>
-              <div className="flex items-center justify-between mt-0.5">
-                <p className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span> Vault Unlocked
-                </p>
-                <span className="text-[9px] text-amber-400 font-mono bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20" title="30 Minute Idle Timeout Active">
-                  30m Auto Lock
-                </span>
-              </div>
+            <div className="ml-2.5 min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#111111] truncate">Administrator</p>
+              <p className="text-[11px] text-[#6B7280] flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-[#16A34A]" />
+                Auto-lock 30m
+              </p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setShowBioModal(true)}
-              className="group flex items-center justify-center px-2 py-2 text-[11px] font-bold uppercase tracking-wider rounded-lg bg-teal-500/10 text-teal-300 hover:bg-teal-500/20 border border-teal-500/30 transition-all"
+              className="flex items-center justify-center min-h-[38px] px-2.5 py-2 text-xs font-semibold rounded-xl bg-[#F5F5F7] text-[#111111] hover:bg-[#E5E5EA] transition-colors"
               title="Configure Fingerprint / Face ID Passkeys"
             >
-              <Fingerprint className="mr-1.5 h-3.5 w-3.5 text-teal-400 group-hover:scale-110 transition-transform" />
+              <Fingerprint className="mr-1.5 h-3.5 w-3.5" />
               <span>Passkeys</span>
             </button>
             <button
               onClick={handleLogout}
-              className="group flex items-center justify-center px-2 py-2 text-[11px] font-bold uppercase tracking-wider rounded-lg bg-slate-800/80 text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 border border-slate-700/60 transition-all"
+              className="flex items-center justify-center min-h-[38px] px-2.5 py-2 text-xs font-semibold rounded-xl bg-white border border-black/[0.08] text-[#52525B] hover:text-[#DC2626] hover:border-[#DC2626]/30 hover:bg-[#FEF2F2] transition-colors"
             >
-              <LogOut className="mr-1.5 h-3.5 w-3.5 text-slate-400 group-hover:text-rose-400 transition-colors" />
+              <LogOut className="mr-1.5 h-3.5 w-3.5" />
               <span>Lock</span>
             </button>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 min-w-0 flex flex-col overflow-y-auto w-full bg-slate-950/90 relative">
-        {/* Floating Idle Timeout Warning Banner */}
+      <main className="flex-1 min-w-0 flex flex-col overflow-y-auto w-full bg-[#F5F5F7] relative">
         {showWarning && (
-          <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-orange-600 text-slate-950 font-sans p-3 px-4 shadow-2xl flex items-center justify-between sticky top-0 z-50 border-b border-amber-400 animate-fade-in shrink-0">
-            <div className="flex items-center space-x-3">
-              <div className="p-1.5 rounded-lg bg-slate-950/20 text-slate-950">
-                <Clock className="w-5 h-5 animate-spin" />
-              </div>
-              <div>
-                <p className="text-xs font-black uppercase tracking-wider">
-                  Session Timeout Warning
-                </p>
-                <p className="text-[11px] font-bold opacity-90">
-                  Logged out due to 30m inactivity in{' '}
-                  <span className="font-mono underline font-extrabold text-sm">
-                    {Math.floor(secondsRemaining / 60).toString().padStart(2, '0')}:
-                    {(secondsRemaining % 60).toString().padStart(2, '0')}
-                  </span>
-                </p>
-              </div>
+          <div className="bg-[#18181B] text-white px-4 py-2.5 flex items-center justify-between gap-3 sticky top-0 z-50 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Clock className="w-4 h-4 text-[#FBBF24] shrink-0" />
+              <p className="text-xs font-medium truncate">
+                Auto-locking for inactivity in{' '}
+                <span className="font-mono font-semibold text-[#FBBF24] tabular-nums">
+                  {Math.floor(secondsRemaining / 60).toString().padStart(2, '0')}:
+                  {(secondsRemaining % 60).toString().padStart(2, '0')}
+                </span>
+              </p>
             </div>
             <button
               onClick={resetTimer}
-              className="px-3.5 py-1.5 bg-slate-950 hover:bg-slate-900 text-amber-300 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-md transition-all hover:scale-105 active:scale-95"
+              className="shrink-0 px-3 py-1.5 bg-white text-[#111111] hover:bg-[#E5E5EA] rounded-full text-xs font-semibold transition-colors"
             >
-              Extend Session
+              Stay signed in
             </button>
           </div>
         )}
 
-        {/* Mobile Header Bar */}
-        <div className="md:hidden flex items-center justify-between bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 p-4 shrink-0 sticky top-0 z-30">
-          <Link to="/" className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-teal-400 flex items-center justify-center shadow">
-              <Sparkles className="w-4 h-4 text-white" />
+        <header className="md:hidden flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-black/[0.05] px-4 h-13 shrink-0 sticky top-0 z-30">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#18181B] flex items-center justify-center text-[11px] font-bold text-white font-display">
+              ZX
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-white font-display">ZX HUB</span>
+            <span className="text-[15px] font-bold tracking-tight text-[#111111] font-display">
+              ZX Hub
+            </span>
           </Link>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setShowBioModal(true)}
-              className="text-teal-400 hover:bg-slate-800 p-2 rounded-lg border border-slate-800"
-              title="Biometrics"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[#52525B] hover:text-[#111111] hover:bg-[#F5F5F7] rounded-full transition-colors"
+              aria-label="Passkey settings"
             >
               <Fingerprint className="w-5 h-5" />
             </button>
-            <button onClick={() => setIsSidebarOpen(true)} className="text-slate-300 hover:bg-slate-800 p-2 rounded-lg border border-slate-800">
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[#52525B] hover:text-[#111111] hover:bg-[#F5F5F7] rounded-full transition-colors"
+              aria-label="Open menu"
+            >
               <Menu className="w-5 h-5" />
             </button>
           </div>
-        </div>
-        <div className="flex-1 p-4 md:p-8">
+        </header>
+
+        <div className="flex-1 w-full max-w-[1400px] mx-auto px-4 pt-5 pb-28 sm:px-6 md:px-8 md:py-8">
           <Outlet />
         </div>
+
+        <nav
+          aria-label="Mobile quick navigation"
+          className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40"
+        >
+          <div className="flex items-center gap-1.5 bg-[#1C1C1E] px-2 py-1.5 rounded-full dock-shadow">
+            {mobileDockItems.map((item) => {
+              const isActive = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  aria-label={item.name}
+                  className={cn(
+                    'min-h-[42px] min-w-[42px] px-3 rounded-full flex items-center justify-center transition-all duration-150',
+                    isActive
+                      ? 'bg-white text-[#111111]'
+                      : 'text-white/65 hover:text-white'
+                  )}
+                >
+                  <item.icon className="w-[19px] h-[19px]" />
+                </Link>
+              );
+            })}
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="All sections"
+              className="min-h-[42px] min-w-[42px] px-3 rounded-full flex items-center justify-center text-white/65 hover:text-white transition-colors"
+            >
+              <Menu className="w-[19px] h-[19px]" />
+            </button>
+          </div>
+        </nav>
       </main>
 
       {showBioModal && (

@@ -1,5 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Terminal, Shield, RefreshCw, Trash2, Download, Search, Filter, Clock, Activity, CheckCircle2, AlertCircle, ArrowUpRight, Zap, Eye } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import {
+  RefreshCw,
+  Trash2,
+  Download,
+  Search,
+  Clock,
+  Activity,
+  CheckCircle2,
+  Shield,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { getActivityLogs, clearActivityLogs, logActivity, ActivityLog } from '../lib/logger';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
@@ -21,11 +32,10 @@ export default function ActivityLogs() {
 
   useEffect(() => {
     fetchLogs();
-    
-    // Auto refresh logs every 5 seconds if live mode is enabled
+
     const interval = setInterval(() => {
       if (autoRefresh) {
-        getActivityLogs(200).then(data => setLogs(data));
+        getActivityLogs(200).then((data) => setLogs(data));
       }
     }, 5000);
 
@@ -33,308 +43,250 @@ export default function ActivityLogs() {
   }, [autoRefresh]);
 
   const handleClearLogs = async () => {
-    if (window.confirm('Are you sure you want to clear all system terminal logs?')) {
+    if (window.confirm('Are you sure you want to clear all activity logs?')) {
       await clearActivityLogs();
-      await logActivity('DELETE', 'SYSTEM', 'Audit Terminal Logs Cleared', 'User reset activity history');
+      await logActivity('DELETE', 'SYSTEM', 'Activity Logs Cleared', 'User reset activity history');
       await fetchLogs();
     }
   };
 
   const handleExportTxt = () => {
-    const txtContent = logs.map(l => 
-      `[${format(new Date(l.created_at), 'yyyy-MM-dd HH:mm:ss')}] [${l.action_type}] [${l.category}] ${l.title} ${l.details ? `| Details: ${l.details}` : ''}`
-    ).join('\n');
+    const txtContent = logs
+      .map(
+        (l) =>
+          `[${format(new Date(l.created_at), 'yyyy-MM-dd HH:mm:ss')}] [${l.action_type}] [${l.category}] ${l.title} ${l.details ? `| Details: ${l.details}` : ''}`
+      )
+      .join('\n');
 
     const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `zx_hub_terminal_logs_${format(new Date(), 'yyyyMMdd_HHmmss')}.log`);
+    link.setAttribute('download', `zx_hub_activity_logs_${format(new Date(), 'yyyyMMdd_HHmmss')}.log`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  const filteredLogs = logs.filter(log => {
+  const filteredLogs = logs.filter((log) => {
     const matchesAction = filterAction === 'ALL' || log.action_type === filterAction;
-    const matchesSearch = 
+    const matchesSearch =
       log.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (log.details && log.details.toLowerCase().includes(searchTerm.toLowerCase()));
     return matchesAction && matchesSearch;
   });
 
-  const getBadgeStyle = (action: ActivityLog['action_type']) => {
+  const getActionColor = (action: ActivityLog['action_type']) => {
     switch (action) {
       case 'LOGIN':
-        return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
-      case 'DASHBOARD':
-        return 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40';
+        return 'text-[#16A34A]';
       case 'CREATE':
-        return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+        return 'text-[#0284C7]';
       case 'UPDATE':
-        return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        return 'text-[#D97706]';
       case 'DELETE':
-        return 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+        return 'text-[#DC2626]';
       case 'STATUS_CHANGE':
-        return 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+        return 'text-[#7C3AED]';
       case 'EXPORT':
-        return 'bg-teal-500/20 text-teal-300 border-teal-500/40';
+        return 'text-[#0F766E]';
       default:
-        return 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+        return 'text-[#52525B]';
     }
   };
 
-  const lastLogin = logs.find(l => l.action_type === 'LOGIN');
-  const lastDashboard = logs.find(l => l.action_type === 'DASHBOARD');
-  const totalCreates = logs.filter(l => l.action_type === 'CREATE').length;
-  const totalUpdates = logs.filter(l => l.action_type === 'UPDATE').length;
+  const lastLogin = logs.find((l) => l.action_type === 'LOGIN');
+  const totalCreates = logs.filter((l) => l.action_type === 'CREATE').length;
+  const totalUpdates = logs.filter((l) => l.action_type === 'UPDATE').length;
 
   return (
     <div className="space-y-6 font-sans">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900/90 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-l from-emerald-500/10 via-indigo-500/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-
-        <div className="flex items-center space-x-4 mb-4 md:mb-0 z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-indigo-500 p-[2px] shadow-lg shadow-emerald-500/20">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <Terminal className="w-6 h-6 text-emerald-400" />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl md:text-2xl font-extrabold text-white tracking-tight font-display">SYSTEM TERMINAL LOGS</h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-widest flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block"></span>
-                Audit Mode
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">Real-time command stream tracking creations, updates, logins, and dashboard activity</p>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-[#6B7280]">Audit trail</p>
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#111111] font-display mt-0.5">
+            Activity Logs
+          </h1>
         </div>
 
-        {/* Toolbar buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto z-10 justify-end">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
             className={cn(
-              "flex items-center justify-center px-3.5 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all border shadow-sm",
-              autoRefresh 
-                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" 
-                : "bg-slate-800 text-slate-400 border-slate-700"
+              'inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-semibold rounded-full transition-colors border',
+              autoRefresh
+                ? 'bg-[#18181B] text-white border-[#18181B]'
+                : 'bg-white text-[#52525B] border-black/[0.06] hover:bg-[#EFEFF2]'
             )}
           >
-            <Activity className={cn("w-3.5 h-3.5 mr-1.5", autoRefresh && "animate-pulse")} />
-            <span>{autoRefresh ? 'Live Stream ON' : 'Live Paused'}</span>
+            <Activity className="w-3.5 h-3.5" />
+            <span>{autoRefresh ? 'Auto-refresh on' : 'Paused'}</span>
           </button>
 
           <button
             onClick={fetchLogs}
             disabled={loading}
-            className="flex items-center justify-center px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 rounded-xl transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-semibold text-[#111111] bg-white hover:bg-[#EFEFF2] border border-black/[0.06] rounded-full transition-colors"
           >
-            <RefreshCw className={cn("w-3.5 h-3.5 mr-1.5", loading && "animate-spin")} />
+            <RefreshCw className={cn('w-3.5 h-3.5', loading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
 
           <button
             onClick={handleExportTxt}
-            className="flex items-center justify-center px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 rounded-xl transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-semibold text-[#111111] bg-white hover:bg-[#EFEFF2] border border-black/[0.06] rounded-full transition-colors"
           >
-            <Download className="w-3.5 h-3.5 mr-1.5" />
-            <span>Export .LOG</span>
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
           </button>
 
           <button
             onClick={handleClearLogs}
-            className="flex items-center justify-center px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-xl transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-semibold text-[#DC2626] bg-white hover:bg-[#FEF2F2] border border-black/[0.06] rounded-full transition-colors"
           >
-            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+            <Trash2 className="w-3.5 h-3.5" />
             <span>Clear</span>
           </button>
         </div>
       </div>
 
-      {/* Top Stat Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Last Login Card */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center space-x-3">
-          <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-            <Shield className="w-5 h-5" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="bg-white rounded-3xl p-5 surface-card flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-[#111111] shrink-0">
+            <Shield className="w-4 h-4" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Last Login Event</p>
-            <p className="text-xs font-bold text-slate-100 truncate mt-0.5">
-              {lastLogin ? format(new Date(lastLogin.created_at), 'MMM dd, HH:mm:ss') : 'No login log'}
-            </p>
-            <p className="text-[10px] text-emerald-400 truncate mt-0.5 font-mono">
-              {lastLogin ? lastLogin.title : 'Vault locked'}
+          <div className="min-w-0">
+            <p className="text-xs text-[#6B7280]">Last sign-in</p>
+            <p className="text-sm font-semibold text-[#111111] tabular-nums truncate mt-0.5">
+              {lastLogin ? format(new Date(lastLogin.created_at), 'MMM d, HH:mm') : 'No record'}
             </p>
           </div>
         </div>
 
-        {/* Last Dashboard Card */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center space-x-3">
-          <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
-            <Zap className="w-5 h-5" />
+        <div className="bg-white rounded-3xl p-5 surface-card flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-[#111111] shrink-0">
+            <CheckCircle2 className="w-4 h-4" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Last Dashboard Visit</p>
-            <p className="text-xs font-bold text-slate-100 truncate mt-0.5">
-              {lastDashboard ? format(new Date(lastDashboard.created_at), 'MMM dd, HH:mm:ss') : 'No record'}
-            </p>
-            <p className="text-[10px] text-indigo-400 truncate mt-0.5 font-mono">
-              {lastDashboard ? 'Overview Command Center' : 'Idle'}
+          <div>
+            <p className="text-xs text-[#6B7280]">Created records</p>
+            <p className="text-xl font-bold text-[#111111] font-display tabular-nums leading-tight">
+              {totalCreates}
             </p>
           </div>
         </div>
 
-        {/* Total Creates */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center space-x-3">
-          <div className="p-3 rounded-xl bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
+        <div className="bg-white rounded-3xl p-5 surface-card flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-[#111111] shrink-0">
+            <Clock className="w-4 h-4" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Created Records</p>
-            <p className="text-lg font-extrabold text-white font-mono mt-0.5">{totalCreates}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Accounts, keys & projects</p>
-          </div>
-        </div>
-
-        {/* Total Updates */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center space-x-3">
-          <div className="p-3 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/20 shrink-0">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Modified Records</p>
-            <p className="text-lg font-extrabold text-white font-mono mt-0.5">{totalUpdates}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Updates & edits logged</p>
+          <div>
+            <p className="text-xs text-[#6B7280]">Modified records</p>
+            <p className="text-xl font-bold text-[#111111] font-display tabular-nums leading-tight">
+              {totalUpdates}
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Terminal Container */}
-      <div className="bg-slate-950 border border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl font-mono text-xs">
-        {/* Terminal Header */}
-        <div className="bg-slate-900/95 px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-rose-500/80"></div>
-            <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-            <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
-            <span className="text-[11px] font-bold text-slate-400 ml-2 tracking-widest uppercase flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5 text-emerald-400" /> zx-hub@audit-terminal:~$ log-stream
-            </span>
-          </div>
-
-          {/* Quick Filters */}
-          <div className="flex items-center space-x-2 overflow-x-auto scroll-hide py-0.5">
-            {['ALL', 'LOGIN', 'DASHBOARD', 'CREATE', 'UPDATE', 'DELETE', 'STATUS_CHANGE'].map((act) => (
-              <button
-                key={act}
-                onClick={() => setFilterAction(act)}
-                className={cn(
-                  "px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all whitespace-nowrap border",
-                  filterAction === act
-                    ? "bg-emerald-500 text-slate-950 font-extrabold border-emerald-400 shadow-sm"
-                    : "bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800"
-                )}
-              >
-                {act}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Terminal Search Bar */}
-        <div className="p-3 bg-slate-900/50 border-b border-slate-800/80 flex items-center space-x-3">
+      <div className="bg-white rounded-3xl p-5 surface-card space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-400">
-              <Search className="w-3.5 h-3.5" />
-            </div>
+            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search terminal logs by title, category, or detail text..."
-              className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500/50 font-mono"
+              placeholder="Search activity by title, category, or details..."
+              className="w-full min-h-[42px] pl-10 pr-4 py-2 bg-[#F5F5F7] border border-transparent focus:bg-white focus:border-[#18181B]/20 rounded-xl text-xs text-[#111111] placeholder-[#9CA3AF] focus:outline-none transition-all"
             />
           </div>
-          <div className="text-[11px] text-slate-500 whitespace-nowrap">
-            Showing <span className="text-emerald-400 font-bold">{filteredLogs.length}</span> of <span className="text-slate-300 font-bold">{logs.length}</span> logs
-          </div>
+          <span className="text-xs text-[#6B7280] tabular-nums shrink-0">
+            {filteredLogs.length} of {logs.length} events
+          </span>
         </div>
 
-        {/* Terminal Stream Output */}
-        <div className="p-4 space-y-2 max-h-[600px] overflow-y-auto scroll-hide bg-slate-950/95 font-mono">
-          {loading && logs.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 space-y-2">
-              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-emerald-400" />
-              <p className="text-xs">Connecting to system audit stream...</p>
-            </div>
-          ) : filteredLogs.length === 0 ? (
-            <div className="py-12 text-center text-slate-600 space-y-2">
-              <AlertCircle className="w-8 h-8 mx-auto text-slate-700" />
-              <p className="text-xs">No activity logs matching criteria.</p>
-              <p className="text-[10px] text-slate-600">Actions like logging in, creating/editing accounts or visiting dashboard will automatically record here.</p>
-            </div>
-          ) : (
-            filteredLogs.map((log) => {
+        <div className="flex items-center gap-1.5 overflow-x-auto scroll-hide pb-0.5">
+          {['ALL', 'LOGIN', 'DASHBOARD', 'CREATE', 'UPDATE', 'DELETE', 'STATUS_CHANGE'].map((act) => (
+            <button
+              key={act}
+              onClick={() => setFilterAction(act)}
+              className={cn(
+                'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap',
+                filterAction === act
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F5F5F7] text-[#52525B] hover:bg-[#E5E5EA]'
+              )}
+            >
+              {act === 'ALL' ? 'All' : act.replace('_', ' ')}
+            </button>
+          ))}
+        </div>
+
+        {loading && logs.length === 0 ? (
+          <div className="py-12 text-center text-[#9CA3AF] text-sm">Loading activity...</div>
+        ) : filteredLogs.length === 0 ? (
+          <div className="py-12 text-center text-[#9CA3AF] text-sm">
+            No events match your current filters.
+          </div>
+        ) : (
+          <div className="divide-y divide-black/[0.05] max-h-[600px] overflow-y-auto pr-1">
+            {filteredLogs.map((log) => {
               const isExpanded = expandedId === log.id;
               const dateObj = new Date(log.created_at);
-              const formattedDate = isNaN(dateObj.getTime()) ? log.created_at : format(dateObj, 'yyyy-MM-dd HH:mm:ss');
+              const formattedDate = isNaN(dateObj.getTime())
+                ? log.created_at
+                : format(dateObj, 'MMM d, HH:mm:ss');
 
               return (
                 <div
                   key={log.id}
-                  onClick={() => setExpandedId(isExpanded ? null : log.id)}
-                  className="group flex flex-col p-2.5 rounded-lg border border-slate-900 hover:border-slate-800 hover:bg-slate-900/60 transition-colors cursor-pointer"
+                  onClick={() => log.details && setExpandedId(isExpanded ? null : log.id)}
+                  className={cn(
+                    'py-3.5 transition-colors',
+                    log.details && 'cursor-pointer hover:bg-[#FAFAFB] -mx-2 px-2 rounded-xl'
+                  )}
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-slate-500 font-bold text-[11px]">
-                      [{formattedDate}]
-                    </span>
-
-                    <span className={cn("px-2 py-0.5 rounded border text-[10px] font-extrabold tracking-wider uppercase", getBadgeStyle(log.action_type))}>
-                      {log.action_type}
-                    </span>
-
-                    <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 text-[10px] uppercase font-bold">
-                      {log.category}
-                    </span>
-
-                    <span className="text-slate-200 font-semibold text-xs flex-1 truncate">
-                      {log.title}
-                    </span>
-
-                    {log.details && (
-                      <span className="text-slate-500 text-[10px] group-hover:text-emerald-400 flex items-center gap-1">
-                        <Eye className="w-3 h-3" />
-                        {isExpanded ? 'Hide' : 'Details'}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
+                    <div className="flex items-center gap-2 min-w-0 text-[13px]">
+                      <span
+                        className={cn(
+                          'text-[11px] font-semibold uppercase tracking-wide shrink-0',
+                          getActionColor(log.action_type)
+                        )}
+                      >
+                        {log.action_type}
                       </span>
-                    )}
+                      <span className="text-[#D4D4D8]">·</span>
+                      <span className="font-medium text-[#111111] truncate">{log.title}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-[#9CA3AF] shrink-0 tabular-nums">
+                      <span className="uppercase text-[11px]">{log.category}</span>
+                      <span>·</span>
+                      <span>{formattedDate}</span>
+                      {log.details &&
+                        (isExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5 text-[#52525B]" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        ))}
+                    </div>
                   </div>
 
                   {log.details && isExpanded && (
-                    <div className="mt-2 p-2.5 rounded bg-slate-900/90 border border-slate-800/80 text-emerald-400 text-[11px] leading-relaxed whitespace-pre-wrap animate-fade-in font-mono">
-                      <div className="text-slate-500 text-[10px] mb-1 font-bold uppercase tracking-wider">// Execution Context & Metadata</div>
-                      {log.details}
-                      <div className="text-slate-600 text-[10px] mt-1">User: {log.user_email || 'Administrator'} | ID: {log.id}</div>
+                    <div className="mt-2.5 p-3 rounded-2xl bg-[#F5F5F7] text-xs text-[#3F3F46] space-y-1 font-mono">
+                      <p className="whitespace-pre-wrap">{log.details}</p>
+                      <p className="text-[11px] text-[#9CA3AF]">
+                        Actor: {log.user_email || 'Administrator'} · ID: {log.id}
+                      </p>
                     </div>
                   )}
                 </div>
               );
-            })
-          )}
-
-          {/* Terminal Command Prompt cursor */}
-          <div className="pt-2 flex items-center text-emerald-400 font-mono text-xs gap-2 border-t border-slate-900 mt-4">
-            <span className="text-slate-600">&gt;</span>
-            <span className="text-emerald-400 animate-pulse">_</span>
-            <span className="text-[10px] text-slate-600">Awaiting system events...</span>
+            })}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
