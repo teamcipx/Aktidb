@@ -25,6 +25,7 @@ import Todo from './pages/Todo';
 import AddProject from './pages/AddProject';
 import AddDataVault from './pages/AddDataVault';
 import ActivityLogs from './pages/ActivityLogs';
+import AccountDetails from './pages/AccountDetails';
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
   const isAuthenticated = localStorage.getItem('akti_auth') === 'true';
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="data-vault" element={<AddDataVault />} />
           <Route path="add-data-vault" element={<AddDataVault />} />
           <Route path="logs" element={<ActivityLogs />} />
+          <Route path="vault/:category/:id" element={<AccountDetails />} />
         </Route>
       </Routes>
     </Router>

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { X, Download, FileText, Image as ImageIcon, Eye, EyeOff, Copy, Check, QrCode } from 'lucide-react';
 import { toPng } from 'html-to-image';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
+import { exportAccountRecordPDF } from '../lib/pdfGenerator';
 import QRCodeModal from './QRCodeModal';
 
 export default function AccountDetailsModal({ account, type, onClose }: any) {
@@ -57,8 +56,10 @@ export default function AccountDetailsModal({ account, type, onClose }: any) {
     const el = document.getElementById('account-details-print-area');
     if (!el) return;
     const dataUrl = await toPng(el, {
-      pixelRatio: 3,
+      pixelRatio: 2.5,
       backgroundColor: '#ffffff',
+      skipFonts: true,
+      cacheBust: false,
       filter: (node: any) => !node.classList?.contains('export-hide'),
     });
     const link = document.createElement('a');
@@ -70,117 +71,11 @@ export default function AccountDetailsModal({ account, type, onClose }: any) {
   const metadataFields = ['creation_date', 'update_date', 'dob'];
 
   const exportPDF = () => {
-    const doc = new jsPDF('p', 'mm', 'a4');
-
-    doc.setFillColor(24, 24, 27);
-    doc.rect(0, 0, 210, 38, 'F');
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(16);
-    doc.setFont('helvetica', 'bold');
-    doc.text('ZX HUB — ACCOUNT RECORD', 14, 17);
-
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(212, 212, 216);
-    doc.text(`Category: ${String(type).toUpperCase().replace('_', ' ')} | ${account.name || account.email || 'N/A'}`, 14, 25);
-    doc.text(`Generated: ${format(new Date(), 'PPpp')} | Status: ${(account.status || 'Uncompleted').toUpperCase()}`, 14, 32);
-
-    let currentY = 48;
-
-    doc.setFillColor(245, 245, 247);
-    doc.setDrawColor(228, 228, 231);
-    doc.roundedRect(14, currentY, 182, 22, 3, 3, 'FD');
-
-    doc.setTextColor(17, 17, 17);
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'bold');
-    doc.text(account.name || 'Unnamed Account', 20, currentY + 9);
-
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(82, 82, 91);
-    doc.text(`Contact: ${account.email || account.phone || '—'} | Status: ${account.status || 'Uncompleted'}`, 20, currentY + 16);
-
-    currentY += 30;
-
-    if (account.email || account.password || account.phone || account.username) {
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(24, 24, 27);
-      doc.text('Credentials', 14, currentY);
-      currentY += 4;
-
-      const credBody = [
-        account.name ? ['Account Name', String(account.name)] : null,
-        account.email ? ['Email', String(account.email)] : null,
-        account.username ? ['Username', String(account.username)] : null,
-        account.password ? ['Password', String(account.password)] : null,
-        account.phone ? ['Phone', String(account.phone)] : null,
-        account.two_fa || account.two_factor_secret
-          ? ['2FA Secret', String(account.two_fa || account.two_factor_secret)]
-          : null,
-        account.recovery_email ? ['Recovery Email', String(account.recovery_email)] : null,
-        account.recovery_phone ? ['Recovery Phone', String(account.recovery_phone)] : null,
-      ].filter(Boolean) as string[][];
-
-      autoTable(doc, {
-        startY: currentY,
-        head: [['Field', 'Value']],
-        body: credBody,
-        theme: 'grid',
-        headStyles: { fillColor: [24, 24, 27], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
-        bodyStyles: { fontSize: 8.5, textColor: [39, 39, 42] },
-        columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' }, 1: { cellWidth: 132 } },
-        margin: { left: 14, right: 14 },
-      });
-
-      currentY = (doc as any).lastAutoTable.finalY + 10;
-    }
-
-    const excludeKeys = [
-      'id', 'user_id', 'name', 'email', 'username', 'password', 'phone',
-      'two_fa', 'two_factor_secret', 'recovery_email', 'recovery_phone', 'note', 'status',
-    ];
-    const otherEntries = Object.entries(getVisibleData()).filter(([k]) => !excludeKeys.includes(k) && account[k]);
-
-    if (otherEntries.length > 0) {
-      if (currentY > 230) {
-        doc.addPage();
-        currentY = 20;
-      }
-
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(24, 24, 27);
-      doc.text('Additional Fields', 14, currentY);
-      currentY += 4;
-
-      const otherBody = otherEntries.map(([k, v]) => {
-        let valStr = String(v || '-');
-        if (metadataFields.includes(k) && v) {
-          try {
-            valStr = format(new Date(v as string), 'PPP');
-          } catch {
-            valStr = String(v);
-          }
-        }
-        return [k.replace(/_/g, ' ').toUpperCase(), valStr];
-      });
-
-      autoTable(doc, {
-        startY: currentY,
-        head: [['Field', 'Value']],
-        body: otherBody,
-        theme: 'grid',
-        headStyles: { fillColor: [24, 24, 27], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
-        bodyStyles: { fontSize: 8.5, textColor: [39, 39, 42] },
-        columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' }, 1: { cellWidth: 132 } },
-        margin: { left: 14, right: 14 },
-      });
-    }
-
-    doc.save(`${filenameBase}.pdf`);
+    exportAccountRecordPDF({
+      account,
+      category: String(type || 'data_vault'),
+      includePassword: true,
+    });
   };
 
   const fields = Object.entries(getVisibleData()).filter(([k]) => k !== 'password');

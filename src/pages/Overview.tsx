@@ -21,10 +21,9 @@ import {
 import { logActivity, getActivityLogs, ActivityLog } from '../lib/logger';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import PdfExportModal from '../components/PdfExportModal';
 import AccountDistributionChart, { PlatformStat } from '../components/AccountDistributionChart';
+import { exportFullVaultPDF } from '../lib/pdfGenerator';
 import { cn } from '../lib/utils';
 
 export default function Overview() {
@@ -180,146 +179,7 @@ export default function Overview() {
         allData[table] = responses[index].data || [];
       });
 
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-      doc.setFillColor(24, 24, 27);
-      doc.rect(0, 0, 210, 40, 'F');
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(18);
-      doc.setFont('helvetica', 'bold');
-      doc.text('ZX HUB - CLOUD & ASSET VAULT REPORT', 14, 18);
-
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(212, 212, 216);
-      doc.text(`Executive Security Report (${includePassword ? 'WITH PASSWORDS' : 'WITHOUT PASSWORDS'})`, 14, 26);
-      doc.setTextColor(161, 161, 170);
-      doc.text(`Generated: ${format(new Date(), 'PPpp')}`, 14, 33);
-
-      let currentY = 48;
-      doc.setFillColor(245, 245, 247);
-      doc.setDrawColor(228, 228, 231);
-      doc.roundedRect(14, currentY, 182, 20, 3, 3, 'FD');
-
-      doc.setTextColor(17, 17, 17);
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.text('Vault Summary', 20, currentY + 8);
-
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(82, 82, 91);
-      const totalCount = Object.values(allData).reduce((sum, arr) => sum + arr.length, 0);
-      doc.text(
-        `Total Protected Assets: ${totalCount} records. Mode: ${includePassword ? 'Full Credentials' : 'Privacy Safe'}`,
-        20,
-        currentY + 15
-      );
-
-      currentY += 28;
-
-      const tableLabels: Record<string, { label: string; colName: string }> = {
-        data_vault: { label: 'Data Vault', colName: 'Name' },
-        projects: { label: 'Projects', colName: 'Project Name' },
-        fb_accounts: { label: 'Facebook Accounts', colName: 'Account Name / ID' },
-        gmail_accounts: { label: 'Gmail Accounts', colName: 'Name / ID' },
-        supabase_accounts: { label: 'Supabase DB Projects', colName: 'Project Name' },
-        github_accounts: { label: 'Github Accounts', colName: 'Account / User' },
-        special_fb_accounts: { label: 'Special FB', colName: 'Account Name / ID' },
-        special_gmail_accounts: { label: 'Special Gmail', colName: 'Email / ID' },
-        contact_numbers: { label: 'Contact Numbers', colName: 'Contact Name' },
-        brevo_accounts: { label: 'Brevo Mail Accounts', colName: 'Account / Email' },
-        vercel_accounts: { label: 'Vercel Cloud', colName: 'Team / Project' },
-        imgbb_api_keys: { label: 'ImgBB API Keys', colName: 'Note / Identifier' },
-        freeimg_api_keys: { label: 'FreeImg API Keys', colName: 'Note / Identifier' },
-      };
-
-      tables.forEach((table) => {
-        const records = allData[table] || [];
-        if (records.length === 0) return;
-
-        const meta = tableLabels[table] || { label: table, colName: 'Primary Identifier' };
-
-        if (currentY > 240) {
-          doc.addPage();
-          currentY = 20;
-        }
-
-        doc.setFontSize(12);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(24, 24, 27);
-        doc.text(`${meta.label} (${records.length})`, 14, currentY);
-        currentY += 4;
-
-        const head = [['#', meta.colName, 'Email / Phone', includePassword ? 'Protected Details' : 'Details', 'Status']];
-        const body = records.map((r, i) => {
-          const idCol = r.name || r.username || r.project_name || r.account_name || 'N/A';
-          const emailOrPhone = r.email || r.phone || r.link || '-';
-
-          const detailsArr = [
-            r.email ? `Email: ${r.email}` : '',
-            includePassword && r.password ? `Pass: ${r.password}` : '',
-            r.recovery_email ? `Rec Email: ${r.recovery_email}` : '',
-            includePassword && r.master_password ? `Master Pass: ${r.master_password}` : '',
-            r.two_fa || r.two_factor_secret ? `2FA: ${r.two_fa || r.two_factor_secret}` : '',
-            includePassword && r.db_pass ? `DB Pass: ${r.db_pass}` : '',
-            r.api_key ? `API Key: ${r.api_key.substring(0, 15)}...` : '',
-            r.smtp_key ? `SMTP Key: ${r.smtp_key.substring(0, 15)}...` : '',
-            r.token ? `Token: ${r.token.substring(0, 15)}...` : '',
-            r.purpose ? `Purpose: ${r.purpose}` : '',
-            r.description ? `Desc: ${String(r.description).substring(0, 40)}` : '',
-          ].filter(Boolean);
-
-          const detailsStr = detailsArr.length > 0 ? detailsArr.join(' | ') : 'Standard Record';
-          const statusVal = r.status || 'Active';
-
-          return [String(i + 1), String(idCol), String(emailOrPhone), detailsStr, statusVal];
-        });
-
-        autoTable(doc, {
-          startY: currentY,
-          head,
-          body,
-          theme: 'grid',
-          headStyles: {
-            fillColor: [24, 24, 27],
-            textColor: [255, 255, 255],
-            fontSize: 8.5,
-            fontStyle: 'bold',
-            halign: 'left',
-            cellPadding: 2.5,
-          },
-          bodyStyles: {
-            fontSize: 8,
-            textColor: [39, 39, 42],
-            cellPadding: 2,
-          },
-          alternateRowStyles: {
-            fillColor: [249, 249, 251],
-          },
-          columnStyles: {
-            0: { cellWidth: 8, halign: 'center' },
-            1: { cellWidth: 35, fontStyle: 'bold' },
-            2: { cellWidth: 45 },
-            3: { cellWidth: 70 },
-            4: { cellWidth: 24, halign: 'center', fontStyle: 'bold' },
-          },
-          margin: { left: 14, right: 14 },
-          didDrawPage: (data) => {
-            const pageCount = (doc as any).internal.getNumberOfPages();
-            doc.setFontSize(8);
-            doc.setTextColor(148, 163, 184);
-            doc.text('ZX Hub Security Report', 14, 287);
-            doc.text(`Page ${data.pageNumber} of ${pageCount}`, 175, 287);
-          },
-        });
-
-        currentY = (doc as any).lastAutoTable.finalY + 10;
-      });
-
-      const modeTag = includePassword ? 'full_credentials' : 'no_passwords';
-      doc.save(`zxhub_vault_report_${modeTag}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
+      exportFullVaultPDF({ allData, tables, includePassword });
     } catch (err) {
       console.error('Error generating PDF:', err);
       alert('Failed to generate PDF export.');

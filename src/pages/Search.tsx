@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import {
   Search as SearchIcon,
@@ -14,71 +15,21 @@ import {
   QrCode,
   ExternalLink,
   Copy,
-  Bookmark,
-  FolderKanban,
-  Database,
-  Github,
-  Facebook,
-  Mail,
-  ShieldAlert,
-  Phone,
-  Send,
-  Triangle,
-  Image,
   RefreshCw,
   LayoutGrid,
   List,
-  Layers,
+  ArrowUpRight,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { format } from 'date-fns';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import AccountDetailsModal from '../components/AccountDetailsModal';
 import EditRecordModal from '../components/EditRecordModal';
 import PdfExportModal from '../components/PdfExportModal';
 import QRCodeModal from '../components/QRCodeModal';
 import { logActivity } from '../lib/logger';
+import { VAULT_CATEGORIES, VaultCategory } from '../lib/vaultConfig';
+import { exportSearchResultsPDF } from '../lib/pdfGenerator';
 
-type VaultCategory =
-  | 'all'
-  | 'data_vault'
-  | 'projects'
-  | 'imgbb'
-  | 'freeimg'
-  | 'fb'
-  | 'gmail'
-  | 'special_fb'
-  | 'special_gmail'
-  | 'supabase'
-  | 'github'
-  | 'brevo'
-  | 'vercel'
-  | 'contact';
-
-interface CategoryConfig {
-  id: VaultCategory;
-  label: string;
-  table: string;
-  icon: any;
-}
-
-const CATEGORIES: CategoryConfig[] = [
-  { id: 'all', label: 'All', table: '', icon: Layers },
-  { id: 'data_vault', label: 'Data Vault', table: 'data_vault', icon: Bookmark },
-  { id: 'projects', label: 'Projects', table: 'projects', icon: FolderKanban },
-  { id: 'imgbb', label: 'ImgBB', table: 'imgbb_api_keys', icon: Image },
-  { id: 'freeimg', label: 'FreeImg', table: 'freeimg_api_keys', icon: Image },
-  { id: 'supabase', label: 'Supabase', table: 'supabase_accounts', icon: Database },
-  { id: 'github', label: 'GitHub', table: 'github_accounts', icon: Github },
-  { id: 'vercel', label: 'Vercel', table: 'vercel_accounts', icon: Triangle },
-  { id: 'brevo', label: 'Brevo', table: 'brevo_accounts', icon: Send },
-  { id: 'fb', label: 'Facebook', table: 'fb_accounts', icon: Facebook },
-  { id: 'special_fb', label: 'Special FB', table: 'special_fb_accounts', icon: ShieldAlert },
-  { id: 'gmail', label: 'Gmail', table: 'gmail_accounts', icon: Mail },
-  { id: 'special_gmail', label: 'Special Gmail', table: 'special_gmail_accounts', icon: ShieldAlert },
-  { id: 'contact', label: 'Contacts', table: 'contact_numbers', icon: Phone },
-];
+const CATEGORIES = VAULT_CATEGORIES;
 
 export default function Search() {
   const [activeTab, setActiveTab] = useState<VaultCategory>('all');
@@ -91,10 +42,16 @@ export default function Search() {
   const [revealedPasswords, setRevealedPasswords] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const navigate = useNavigate();
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [qrModalItem, setQrModalItem] = useState<any | null>(null);
-  const [selectedAccount, setSelectedAccount] = useState<any>(null);
   const [editingAccount, setEditingAccount] = useState<any>(null);
+
+  const openDetails = (item: any, category: VaultCategory) => {
+    navigate(`/vault/${category}/${item.id}`, {
+      state: { account: item, category },
+    });
+  };
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -291,44 +248,14 @@ export default function Search() {
 
   const performExportPDF = (includePassword: boolean) => {
     if (visibleItems.length === 0) return;
-    const doc = new jsPDF('l', 'mm', 'a4');
-
-    doc.setFillColor(24, 24, 27);
-    doc.rect(0, 0, 297, 36, 'F');
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(16);
-    doc.setFont('helvetica', 'bold');
-    doc.text('ZX HUB — VAULT SEARCH EXPORT', 14, 17);
-
-    doc.setFontSize(10);
-    doc.setTextColor(212, 212, 216);
-    doc.text(
-      `Category: ${activeTab.toUpperCase()} | Generated: ${format(new Date(), 'yyyy-MM-dd HH:mm')} | Records: ${visibleItems.length}`,
-      14,
-      26
-    );
-
-    const headers = ['Category', 'Name', 'Email / User', 'Secret / Key', 'Link', 'Status'];
-    const rows = visibleItems.map(({ item, category }) => [
-      category.toUpperCase(),
-      item.name || item.title || item.first_channel_name || 'N/A',
-      item.email || item.username || item.phone || item.admin_email || 'N/A',
-      includePassword ? item.password || item.admin_password || item.api_key || item.token || 'N/A' : '••••••••',
-      item.link || item.url || item.profile_link || 'N/A',
-      item.status || 'Uncompleted',
-    ]);
-
-    autoTable(doc, {
-      head: [headers],
-      body: rows,
-      startY: 42,
-      styles: { fontSize: 8, cellPadding: 3, textColor: [39, 39, 42] },
-      headStyles: { fillColor: [24, 24, 27], textColor: [255, 255, 255], fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: [249, 249, 251] },
+    const catLabel = CATEGORIES.find((c) => c.id === activeTab)?.label || activeTab;
+    exportSearchResultsPDF({
+      items: visibleItems,
+      categoryLabel: catLabel,
+      searchTerm: searchTerm.trim(),
+      statusFilter: selectedStatus,
+      includePassword,
     });
-
-    doc.save(`zxhub_vault_${activeTab}_${format(new Date(), 'yyyyMMdd_HHmm')}.pdf`);
     setIsPdfModalOpen(false);
   };
 
@@ -555,9 +482,12 @@ export default function Search() {
                     </button>
                   </div>
 
-                  <h3 className="font-semibold text-[15px] text-[#111111] truncate font-display">
+                  <button
+                    onClick={() => openDetails(item, category)}
+                    className="block w-full text-left font-semibold text-[15px] text-[#111111] hover:text-[#3F3F46] truncate font-display transition-colors"
+                  >
                     {highlightMatch(name)}
-                  </h3>
+                  </button>
                   {desc && (
                     <p className="text-xs text-[#6B7280] line-clamp-2 leading-relaxed">
                       {highlightMatch(desc)}
@@ -655,10 +585,11 @@ export default function Search() {
 
                 <div className="pt-3 border-t border-black/[0.05] flex items-center justify-between gap-2">
                   <button
-                    onClick={() => setSelectedAccount({ ...item, _type: category })}
-                    className="text-xs font-semibold text-[#111111] hover:text-[#52525B] transition-colors"
+                    onClick={() => openDetails(item, category)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#111111] hover:text-[#52525B] transition-colors"
                   >
-                    View details
+                    <span>View details</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -726,7 +657,12 @@ export default function Search() {
                     <tr key={idKey} className="hover:bg-[#FAFAFB] transition-colors">
                       <td className="py-3 px-4 text-[#6B7280] whitespace-nowrap">{catConfig.label}</td>
                       <td className="py-3 px-4 font-semibold text-[#111111] max-w-[180px] truncate">
-                        {highlightMatch(name)}
+                        <button
+                          onClick={() => openDetails(item, category)}
+                          className="hover:underline text-left truncate max-w-full"
+                        >
+                          {highlightMatch(name)}
+                        </button>
                       </td>
                       <td className="py-3 px-4 font-mono text-[11px] text-[#3F3F46] max-w-[180px] truncate">
                         {highlightMatch(email)}
@@ -777,11 +713,11 @@ export default function Search() {
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <button
-                            onClick={() => setSelectedAccount({ ...item, _type: category })}
+                            onClick={() => openDetails(item, category)}
                             className="p-1.5 rounded-lg hover:bg-[#EFEFF2] text-[#52525B] hover:text-[#111111]"
-                            title="Details"
+                            title="View full details"
                           >
-                            <Eye className="w-3.5 h-3.5" />
+                            <ArrowUpRight className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() =>
@@ -822,13 +758,7 @@ export default function Search() {
         </div>
       )}
 
-      {selectedAccount && (
-        <AccountDetailsModal
-          account={selectedAccount}
-          type={selectedAccount._type || activeTab}
-          onClose={() => setSelectedAccount(null)}
-        />
-      )}
+
 
       {editingAccount && (
         <EditRecordModal
