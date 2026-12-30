@@ -32,6 +32,7 @@ const CHART_PALETTE: Record<string, string> = {
   'Domains': '#0284C7',
   'Servers': '#4F46E5',
   'SIM Records': '#0D9488',
+  'Credit Cards': '#1E293B',
   'ImgBB Keys': '#0F766E',
   'FreeImg Keys': '#D97706',
   'Facebook': '#2563EB',

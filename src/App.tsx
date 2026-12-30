@@ -27,6 +27,7 @@ import AddDataVault from './pages/AddDataVault';
 import AddDomain from './pages/AddDomain';
 import AddServer from './pages/AddServer';
 import AddSim from './pages/AddSim';
+import AddCreditCard from './pages/AddCreditCard';
 import ActivityLogs from './pages/ActivityLogs';
 import AccountDetails from './pages/AccountDetails';
 
@@ -74,6 +75,8 @@ export default function App() {
           <Route path="add-server" element={<AddServer />} />
           <Route path="sim-records" element={<AddSim />} />
           <Route path="add-sim" element={<AddSim />} />
+          <Route path="credit-cards" element={<AddCreditCard />} />
+          <Route path="add-card" element={<AddCreditCard />} />
           <Route path="logs" element={<ActivityLogs />} />
           <Route path="vault/:category/:id" element={<AccountDetails />} />
         </Route>

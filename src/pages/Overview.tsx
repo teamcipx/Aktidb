@@ -20,6 +20,7 @@ import {
   Globe,
   Server,
   Smartphone,
+  CreditCard,
 } from 'lucide-react';
 import { logActivity, getActivityLogs, ActivityLog } from '../lib/logger';
 import { Link } from 'react-router-dom';
@@ -46,6 +47,7 @@ export default function Overview() {
   const [domainsCount, setDomainsCount] = useState<number | null>(null);
   const [serversCount, setServersCount] = useState<number | null>(null);
   const [simCount, setSimCount] = useState<number | null>(null);
+  const [creditCardsCount, setCreditCardsCount] = useState<number | null>(null);
   const [recentLogs, setRecentLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
@@ -82,6 +84,7 @@ export default function Overview() {
       const { count: dom, error: domErr } = await supabase.from('domains').select('*', { count: 'exact', head: true });
       const { count: srv, error: srvErr } = await supabase.from('servers').select('*', { count: 'exact', head: true });
       const { count: sim, error: simErr } = await supabase.from('sim_records').select('*', { count: 'exact', head: true });
+      const { count: cards, error: cardsErr } = await supabase.from('credit_cards').select('*', { count: 'exact', head: true });
 
       setFbCount(fb || 0);
       setGmailCount(gmail || 0);
@@ -99,6 +102,7 @@ export default function Overview() {
       setDomainsCount(domErr ? getCachedCount('zxhub_cache_domains') : dom || 0);
       setServersCount(srvErr ? getCachedCount('zxhub_cache_servers') : srv || 0);
       setSimCount(simErr ? getCachedCount('zxhub_cache_sim_records') : sim || 0);
+      setCreditCardsCount(cardsErr ? getCachedCount('zxhub_cache_credit_cards') : cards || 0);
 
       const logs = await getActivityLogs(6);
       setRecentLogs(logs);
@@ -124,7 +128,7 @@ export default function Overview() {
     setLoading(true);
     try {
       const tables = [
-        'data_vault', 'projects', 'domains', 'servers', 'sim_records', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
+        'data_vault', 'projects', 'domains', 'servers', 'sim_records', 'credit_cards', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
         'github_accounts', 'special_fb_accounts', 'special_gmail_accounts',
         'contact_numbers', 'brevo_accounts', 'vercel_accounts', 'imgbb_api_keys', 'freeimg_api_keys',
       ];
@@ -135,7 +139,7 @@ export default function Overview() {
 
       const allData: Record<string, any[]> = {};
       tables.forEach((table, index) => {
-        if (responses[index].error && (table === 'domains' || table === 'servers' || table === 'sim_records')) {
+        if (responses[index].error && (table === 'domains' || table === 'servers' || table === 'sim_records' || table === 'credit_cards')) {
           try {
             const cached = localStorage.getItem(`zxhub_cache_${table}`);
             allData[table] = cached ? JSON.parse(cached) : [];
@@ -197,7 +201,7 @@ export default function Overview() {
     setLoading(true);
     try {
       const tables = [
-        'data_vault', 'projects', 'domains', 'servers', 'sim_records', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
+        'data_vault', 'projects', 'domains', 'servers', 'sim_records', 'credit_cards', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
         'github_accounts', 'special_fb_accounts', 'special_gmail_accounts',
         'contact_numbers', 'brevo_accounts', 'vercel_accounts', 'imgbb_api_keys', 'freeimg_api_keys',
       ];
@@ -208,7 +212,7 @@ export default function Overview() {
 
       const allData: Record<string, any[]> = {};
       tables.forEach((table, index) => {
-        if (responses[index].error && (table === 'domains' || table === 'servers' || table === 'sim_records')) {
+        if (responses[index].error && (table === 'domains' || table === 'servers' || table === 'sim_records' || table === 'credit_cards')) {
           try {
             const cached = localStorage.getItem(`zxhub_cache_${table}`);
             allData[table] = cached ? JSON.parse(cached) : [];
@@ -234,6 +238,7 @@ export default function Overview() {
     (domainsCount || 0) +
     (serversCount || 0) +
     (simCount || 0) +
+    (creditCardsCount || 0) +
     (fbCount || 0) +
     (gmailCount || 0) +
     (supabaseCount || 0) +
@@ -258,6 +263,7 @@ export default function Overview() {
     { label: 'Supabase', count: supabaseCount, icon: Database, href: '/add-supabase', group: 'cloud' },
     { label: 'GitHub', count: githubCount, icon: Github, href: '/add-github', group: 'cloud' },
     { label: 'Brevo Mail', count: brevoCount, icon: Send, href: '/add-brevo', group: 'cloud' },
+    { label: 'Credit Cards', count: creditCardsCount, icon: CreditCard, href: '/credit-cards', group: 'accounts' },
     { label: 'SIM Records', count: simCount, icon: Smartphone, href: '/sim-records', group: 'accounts' },
     { label: 'Facebook', count: fbCount, icon: Facebook, href: '/add-fb', group: 'accounts' },
     { label: 'Gmail', count: gmailCount, icon: Mail, href: '/add-gmail', group: 'accounts' },
@@ -275,6 +281,7 @@ export default function Overview() {
     { name: 'Domains', count: domainsCount || 0, color: '#0284C7' },
     { name: 'Servers', count: serversCount || 0, color: '#4F46E5' },
     { name: 'SIM Records', count: simCount || 0, color: '#0D9488' },
+    { name: 'Credit Cards', count: creditCardsCount || 0, color: '#1E293B' },
     { name: 'ImgBB Keys', count: imgbbCount || 0, color: '#0F766E' },
     { name: 'FreeImg Keys', count: freeimgCount || 0, color: '#D97706' },
     { name: 'Facebook', count: fbCount || 0, color: '#2563EB' },

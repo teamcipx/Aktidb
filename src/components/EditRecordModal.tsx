@@ -36,6 +36,7 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
       if (type === 'domains' || type === 'domain') table = 'domains';
       if (type === 'servers' || type === 'server') table = 'servers';
       if (type === 'sim_records' || type === 'sim') table = 'sim_records';
+      if (type === 'credit_cards' || type === 'card') table = 'credit_cards';
       if (type === 'imgbb') table = 'imgbb_api_keys';
       if (type === 'freeimg') table = 'freeimg_api_keys';
 
@@ -52,6 +53,7 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
         'nid_dob',
         'registration_date',
         'last_recharge_date',
+        'issue_date',
         'creation_date',
         'update_date',
         'dob',
@@ -66,7 +68,7 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
         const { error: dbError } = await supabase.from(table).update(dataToSave).eq('id', account.id);
         if (dbError) {
           // Graceful local cache fallback if new tables aren't migrated yet
-          if (table === 'domains' || table === 'servers' || table === 'sim_records') {
+          if (table === 'domains' || table === 'servers' || table === 'sim_records' || table === 'credit_cards') {
             const cacheKey = `zxhub_cache_${table}`;
             const cached = localStorage.getItem(cacheKey);
             const list = cached ? JSON.parse(cached) : [];
@@ -161,6 +163,8 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
                 'vpn_details',
                 'rdp_details',
                 'nid_address',
+                'billing_address',
+                'linked_services',
               ].includes(key);
 
               return (

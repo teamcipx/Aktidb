@@ -515,6 +515,25 @@ export default function Search() {
                     </div>
                   )}
 
+                  {item.card_number && (
+                    <div className="flex items-center justify-between pt-2 gap-2">
+                      <span className="text-[#9CA3AF] shrink-0">Card</span>
+                      <span className="text-[#111111] font-mono text-[11px] truncate">
+                        {item.card_brand ? `${item.card_brand} · ` : ''}•••• {String(item.card_number).replace(/\D/g, '').slice(-4)}
+                        {item.expiry_mm_yy ? ` (${item.expiry_mm_yy})` : ''}
+                      </span>
+                    </div>
+                  )}
+
+                  {(item.provider_email || item.provider_username) && (
+                    <div className="flex items-center justify-between pt-2 gap-2">
+                      <span className="text-[#9CA3AF] shrink-0">Provider</span>
+                      <span className="text-[#111111] font-mono text-[11px] truncate">
+                        {highlightMatch(item.provider_email || item.provider_username)}
+                      </span>
+                    </div>
+                  )}
+
                   {item.ip_address && (
                     <div className="flex items-center justify-between pt-2 gap-2">
                       <span className="text-[#9CA3AF] shrink-0">IP</span>

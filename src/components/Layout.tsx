@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   Globe,
   Server,
+  CreditCard,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
@@ -103,6 +104,7 @@ export default function Layout() {
     {
       title: 'Accounts',
       items: [
+        { name: 'Credit Cards', href: '/credit-cards', icon: CreditCard },
         { name: 'SIM Records', href: '/sim-records', icon: Smartphone },
         { name: 'Facebook', href: '/add-fb', icon: Facebook },
         { name: 'Special FB', href: '/add-special-fb', icon: ShieldAlert },

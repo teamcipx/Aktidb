@@ -48,6 +48,7 @@ const DATE_FIELDS = new Set([
   'nid_dob',
   'registration_date',
   'last_recharge_date',
+  'issue_date',
 ]);
 
 const SECRET_FIELDS = new Set([
@@ -82,6 +83,13 @@ const SECRET_FIELDS = new Set([
   'puk2_code',
   'esim_activation_code',
   'operator_app_password',
+  'card_number',
+  'cvv',
+  'card_pin',
+  'provider_app_pin',
+  'transaction_password',
+  'security_answer',
+  'bank_account_number',
 ]);
 
 const LINK_FIELDS = new Set([
@@ -103,6 +111,11 @@ const COPYABLE_FIELDS = new Set([
   'cloudflare_email',
   'provider_email',
   'operator_app_email',
+  'provider_username',
+  'support_email',
+  'support_phone',
+  'linked_phone',
+  'routing_swift',
   'phone',
   'recovery_phone',
   'nid_holder_phone',
@@ -152,7 +165,16 @@ const SECTION_KEYS = {
     'registrar_username',
     'registrar_password',
     'provider_email',
+    'provider_username',
     'provider_password',
+    'provider_app_pin',
+    'transaction_password',
+    'card_number',
+    'expiry_mm_yy',
+    'cvv',
+    'card_pin',
+    'bank_account_number',
+    'routing_swift',
     'ssh_user',
     'ssh_port',
     'ssh_password',
@@ -207,6 +229,7 @@ const SECTION_KEYS = {
     'secret_answer',
     'security',
     'nid_holder_name',
+    'nid_owner_name',
     'nid_relation',
     'nid_number',
     'nid_dob',
@@ -214,6 +237,8 @@ const SECTION_KEYS = {
     'nid_mother_name',
     'nid_address',
     'nid_holder_phone',
+    'security_question',
+    'security_answer',
     'mother_name',
     'pass_number',
     'primary_device',
@@ -237,6 +262,8 @@ const SECTION_KEYS = {
     'ai_studio_details',
     'hosting_server',
     'hosted_domains',
+    'linked_services',
+    'linked_phone',
     'mfs_accounts',
     'bank_linked',
   ],
@@ -264,6 +291,20 @@ function formatLabel(key: string): string {
     dob: 'Date of Birth',
     nid_dob: 'NID Date of Birth',
     nid_holder_name: 'NID Holder Name',
+    nid_owner_name: 'KYC / NID Owner',
+    card_number: 'Card Number',
+    expiry_mm_yy: 'Expiry (MM/YY)',
+    cvv: 'CVV / CVC',
+    card_pin: 'Card PIN',
+    bank_provider: 'Bank / Provider',
+    card_holder_name: 'Card Holder Name',
+    provider_username: 'Provider Username / ID',
+    provider_app_pin: 'App Login PIN / MPIN',
+    transaction_password: 'Transaction Password',
+    bank_account_number: 'Bank Account / IBAN',
+    routing_swift: 'Routing / SWIFT Code',
+    linked_phone: 'OTP / Alert SIM',
+    linked_services: 'Linked Services',
     nid_relation: 'Relation to Holder',
     nid_father_name: "Father's Name (NID)",
     nid_mother_name: "Mother's Name (NID)",
@@ -899,11 +940,13 @@ export default function AccountDetails() {
                       )}
                     </div>
                   )}
-                  {account.nid_holder_name && (
+                  {(account.nid_holder_name || account.nid_owner_name) && (
                     <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F5F5F7] text-xs">
                       <IdCard className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
-                      <span className="text-[#71717A]">NID Owner:</span>
-                      <span className="font-semibold text-[#111111]">{account.nid_holder_name}</span>
+                      <span className="text-[#71717A]">NID / KYC Owner:</span>
+                      <span className="font-semibold text-[#111111]">
+                        {account.nid_holder_name || account.nid_owner_name}
+                      </span>
                       {account.nid_relation && (
                         <span className="text-[#71717A]">({account.nid_relation})</span>
                       )}

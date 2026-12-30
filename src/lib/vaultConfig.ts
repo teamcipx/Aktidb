@@ -14,6 +14,7 @@ import {
   Globe,
   Server,
   Smartphone,
+  CreditCard,
 } from 'lucide-react';
 
 export type VaultCategory =
@@ -23,6 +24,7 @@ export type VaultCategory =
   | 'domains'
   | 'servers'
   | 'sim_records'
+  | 'credit_cards'
   | 'imgbb'
   | 'freeimg'
   | 'fb'
@@ -51,6 +53,7 @@ export const VAULT_CATEGORIES: VaultCategoryConfig[] = [
   { id: 'domains', label: 'Domains', table: 'domains', icon: Globe, accent: '#0284C7', colName: 'Domain Name' },
   { id: 'servers', label: 'Servers', table: 'servers', icon: Server, accent: '#4F46E5', colName: 'Server Name' },
   { id: 'sim_records', label: 'SIM Records', table: 'sim_records', icon: Smartphone, accent: '#0D9488', colName: 'SIM / Number' },
+  { id: 'credit_cards', label: 'Credit Cards', table: 'credit_cards', icon: CreditCard, accent: '#1E293B', colName: 'Card Name' },
   { id: 'imgbb', label: 'ImgBB', table: 'imgbb_api_keys', icon: Image, accent: '#0F766E', colName: 'Identifier' },
   { id: 'freeimg', label: 'FreeImg', table: 'freeimg_api_keys', icon: Image, accent: '#D97706', colName: 'Identifier' },
   { id: 'supabase', label: 'Supabase', table: 'supabase_accounts', icon: Database, accent: '#16A34A', colName: 'Project Name' },
