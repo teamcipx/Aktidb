@@ -23,6 +23,8 @@ import {
   Clock,
   Bookmark,
   ShieldCheck,
+  Globe,
+  Server,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
@@ -88,6 +90,8 @@ export default function Layout() {
       title: 'Cloud & Keys',
       items: [
         { name: 'Projects', href: '/add-project', icon: FolderKanban },
+        { name: 'Domains', href: '/domains', icon: Globe },
+        { name: 'Servers', href: '/servers', icon: Server },
         { name: 'ImgBB Keys', href: '/imgbb', icon: Image },
         { name: 'FreeImg Keys', href: '/freeimg', icon: Image },
         { name: 'Vercel Cloud', href: '/add-vercel', icon: Triangle },
@@ -99,6 +103,7 @@ export default function Layout() {
     {
       title: 'Accounts',
       items: [
+        { name: 'SIM Records', href: '/sim-records', icon: Smartphone },
         { name: 'Facebook', href: '/add-fb', icon: Facebook },
         { name: 'Special FB', href: '/add-special-fb', icon: ShieldAlert },
         { name: 'Gmail', href: '/add-gmail', icon: Mail },

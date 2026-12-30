@@ -496,6 +496,34 @@ export default function Search() {
                 </div>
 
                 <div className="space-y-2 text-xs divide-y divide-black/[0.05]">
+                  {(item.linked_account || item.linked_account_email) && (
+                    <div className="flex items-center justify-between pt-2 gap-2">
+                      <span className="text-[#9CA3AF] shrink-0">Account</span>
+                      <span className="text-[#111111] font-medium text-[11px] truncate">
+                        {highlightMatch(item.linked_account || item.linked_account_email)}
+                      </span>
+                    </div>
+                  )}
+
+                  {item.nid_holder_name && (
+                    <div className="flex items-center justify-between pt-2 gap-2">
+                      <span className="text-[#9CA3AF] shrink-0">NID Owner</span>
+                      <span className="text-[#111111] font-medium text-[11px] truncate">
+                        {highlightMatch(item.nid_holder_name)}
+                        {item.nid_relation ? ` (${item.nid_relation})` : ''}
+                      </span>
+                    </div>
+                  )}
+
+                  {item.ip_address && (
+                    <div className="flex items-center justify-between pt-2 gap-2">
+                      <span className="text-[#9CA3AF] shrink-0">IP</span>
+                      <span className="text-[#111111] font-mono text-[11px] truncate">
+                        {highlightMatch(item.ip_address)}
+                      </span>
+                    </div>
+                  )}
+
                   {email && (
                     <div className="flex items-center justify-between pt-2 gap-2">
                       <span className="text-[#9CA3AF] shrink-0">User</span>

@@ -24,6 +24,9 @@ import PublicWorkspace from './pages/PublicWorkspace';
 import Todo from './pages/Todo';
 import AddProject from './pages/AddProject';
 import AddDataVault from './pages/AddDataVault';
+import AddDomain from './pages/AddDomain';
+import AddServer from './pages/AddServer';
+import AddSim from './pages/AddSim';
 import ActivityLogs from './pages/ActivityLogs';
 import AccountDetails from './pages/AccountDetails';
 
@@ -65,6 +68,12 @@ export default function App() {
           <Route path="add-project" element={<AddProject />} />
           <Route path="data-vault" element={<AddDataVault />} />
           <Route path="add-data-vault" element={<AddDataVault />} />
+          <Route path="domains" element={<AddDomain />} />
+          <Route path="add-domain" element={<AddDomain />} />
+          <Route path="servers" element={<AddServer />} />
+          <Route path="add-server" element={<AddServer />} />
+          <Route path="sim-records" element={<AddSim />} />
+          <Route path="add-sim" element={<AddSim />} />
           <Route path="logs" element={<ActivityLogs />} />
           <Route path="vault/:category/:id" element={<AccountDetails />} />
         </Route>

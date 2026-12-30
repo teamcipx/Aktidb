@@ -29,6 +29,9 @@ interface AccountDistributionChartProps {
 const CHART_PALETTE: Record<string, string> = {
   'Data Vault': '#18181B',
   'Projects': '#3F3F46',
+  'Domains': '#0284C7',
+  'Servers': '#4F46E5',
+  'SIM Records': '#0D9488',
   'ImgBB Keys': '#0F766E',
   'FreeImg Keys': '#D97706',
   'Facebook': '#2563EB',

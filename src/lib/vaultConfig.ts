@@ -11,12 +11,18 @@ import {
   Mail,
   Phone,
   Layers,
+  Globe,
+  Server,
+  Smartphone,
 } from 'lucide-react';
 
 export type VaultCategory =
   | 'all'
   | 'data_vault'
   | 'projects'
+  | 'domains'
+  | 'servers'
+  | 'sim_records'
   | 'imgbb'
   | 'freeimg'
   | 'fb'
@@ -42,6 +48,9 @@ export const VAULT_CATEGORIES: VaultCategoryConfig[] = [
   { id: 'all', label: 'All', table: '', icon: Layers, accent: '#18181B', colName: 'Name' },
   { id: 'data_vault', label: 'Data Vault', table: 'data_vault', icon: Bookmark, accent: '#18181B', colName: 'Name' },
   { id: 'projects', label: 'Projects', table: 'projects', icon: FolderKanban, accent: '#3F3F46', colName: 'Project Name' },
+  { id: 'domains', label: 'Domains', table: 'domains', icon: Globe, accent: '#0284C7', colName: 'Domain Name' },
+  { id: 'servers', label: 'Servers', table: 'servers', icon: Server, accent: '#4F46E5', colName: 'Server Name' },
+  { id: 'sim_records', label: 'SIM Records', table: 'sim_records', icon: Smartphone, accent: '#0D9488', colName: 'SIM / Number' },
   { id: 'imgbb', label: 'ImgBB', table: 'imgbb_api_keys', icon: Image, accent: '#0F766E', colName: 'Identifier' },
   { id: 'freeimg', label: 'FreeImg', table: 'freeimg_api_keys', icon: Image, accent: '#D97706', colName: 'Identifier' },
   { id: 'supabase', label: 'Supabase', table: 'supabase_accounts', icon: Database, accent: '#16A34A', colName: 'Project Name' },

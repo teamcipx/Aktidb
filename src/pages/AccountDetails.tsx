@@ -21,6 +21,8 @@ import {
   Layers,
   Globe,
   StickyNote,
+  UserCheck,
+  IdCard,
 } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { toPng } from 'html-to-image';
@@ -34,14 +36,28 @@ import EditRecordModal from '../components/EditRecordModal';
 import PdfExportModal from '../components/PdfExportModal';
 import QRCodeModal from '../components/QRCodeModal';
 
-const DATE_FIELDS = new Set(['creation_date', 'update_date', 'dob', 'created_at', 'updated_at']);
+const DATE_FIELDS = new Set([
+  'creation_date',
+  'update_date',
+  'dob',
+  'created_at',
+  'updated_at',
+  'purchase_date',
+  'expiry_date',
+  'ssl_expiry',
+  'nid_dob',
+  'registration_date',
+  'last_recharge_date',
+]);
 
 const SECRET_FIELDS = new Set([
   'password',
   'admin_password',
   'master_password',
   'db_pass',
+  'db_password',
   'api_key',
+  'api_token',
   'smtp_key',
   'token',
   'anon_key',
@@ -50,24 +66,79 @@ const SECRET_FIELDS = new Set([
   'two_factor_secret',
   'recovery_code',
   'secret_answer',
+  'registrar_password',
+  'registrar_two_fa',
+  'epp_auth_code',
+  'cloudflare_api_key',
+  'provider_password',
+  'provider_two_fa',
+  'ssh_password',
+  'root_password',
+  'ssh_key',
+  'panel_password',
+  'ftp_password',
+  'pin_code',
+  'puk_code',
+  'puk2_code',
+  'esim_activation_code',
+  'operator_app_password',
 ]);
 
-const LINK_FIELDS = new Set(['link', 'url', 'profile_link', 'github_repo']);
+const LINK_FIELDS = new Set([
+  'link',
+  'url',
+  'profile_link',
+  'github_repo',
+  'registrar_url',
+  'provider_url',
+  'panel_url',
+  'monitoring_url',
+]);
 
 const COPYABLE_FIELDS = new Set([
   'email',
   'admin_email',
   'recovery_email',
+  'billing_email',
+  'cloudflare_email',
+  'provider_email',
+  'operator_app_email',
   'phone',
   'recovery_phone',
+  'nid_holder_phone',
   'username',
+  'registrar_username',
+  'panel_username',
+  'ftp_user',
+  'db_user',
+  'ssh_user',
   'nid_number',
   'pass_number',
+  'iccid_serial',
+  'imsi_number',
   'team_id',
   'brevo_account',
   'vercel_account',
   'supabase_details',
   'ai_studio_details',
+  'linked_account',
+  'linked_account_email',
+  'ip_address',
+  'ipv6_address',
+  'private_ip',
+  'hostname',
+  'nameserver_1',
+  'nameserver_2',
+  'nameserver_3',
+  'nameserver_4',
+  'ftp_host',
+  'db_host',
+  'db_name',
+  'cname_record',
+  'mx_record',
+  'txt_record',
+  'hosting_server',
+  'hosted_domains',
   ...Array.from(SECRET_FIELDS),
   ...Array.from(LINK_FIELDS),
 ]);
@@ -78,7 +149,32 @@ const SECTION_KEYS = {
     'admin_email',
     'username',
     'phone',
+    'registrar_username',
+    'registrar_password',
+    'provider_email',
+    'provider_password',
+    'ssh_user',
+    'ssh_port',
+    'ssh_password',
+    'root_password',
+    'panel_type',
+    'panel_username',
+    'panel_password',
+    'ftp_host',
+    'ftp_port',
+    'ftp_user',
+    'ftp_password',
+    'db_type',
+    'db_host',
+    'db_port',
+    'db_name',
+    'db_user',
+    'db_password',
+    'operator_app_email',
+    'operator_app_password',
     'api_key',
+    'api_token',
+    'cloudflare_api_key',
     'smtp_key',
     'token',
     'anon_key',
@@ -89,6 +185,20 @@ const SECTION_KEYS = {
     'two_fa',
     'two_fa_code',
     'two_factor_secret',
+    'registrar_two_fa',
+    'provider_two_fa',
+    'epp_auth_code',
+    'ssh_key',
+    'rdp_details',
+    'vpn_details',
+    'pin_code',
+    'puk_code',
+    'puk2_code',
+    'esim_activation_code',
+    'domain_lock',
+    'whois_privacy',
+    'ssl_provider',
+    'ssl_expiry',
     'master_password',
     'recovery_email',
     'recovery_phone',
@@ -96,21 +206,39 @@ const SECTION_KEYS = {
     'secret_question',
     'secret_answer',
     'security',
-    'mother_name',
+    'nid_holder_name',
+    'nid_relation',
     'nid_number',
+    'nid_dob',
+    'nid_father_name',
+    'nid_mother_name',
+    'nid_address',
+    'nid_holder_phone',
+    'mother_name',
     'pass_number',
     'primary_device',
     'primary_location',
   ],
   links: [
+    'linked_account',
+    'linked_account_type',
+    'linked_account_email',
     'link',
     'url',
     'profile_link',
+    'registrar_url',
+    'provider_url',
+    'panel_url',
+    'monitoring_url',
     'github_repo',
     'vercel_account',
     'supabase_details',
     'brevo_account',
     'ai_studio_details',
+    'hosting_server',
+    'hosted_domains',
+    'mfs_accounts',
+    'bank_linked',
   ],
 };
 
@@ -134,12 +262,56 @@ function formatLabel(key: string): string {
     two_fa_code: '2FA Recovery Code',
     two_factor_secret: '2FA Secret',
     dob: 'Date of Birth',
+    nid_dob: 'NID Date of Birth',
+    nid_holder_name: 'NID Holder Name',
+    nid_relation: 'Relation to Holder',
+    nid_father_name: "Father's Name (NID)",
+    nid_mother_name: "Mother's Name (NID)",
+    nid_address: 'Address (NID)',
+    nid_holder_phone: 'Holder Phone',
     db_pass: 'Database Password',
+    db_password: 'Database Password',
     anon_key: 'Anon / Public Key',
     api_key: 'API Key',
+    api_token: 'API Token',
+    cloudflare_api_key: 'Cloudflare / DNS API Key',
+    epp_auth_code: 'EPP / Transfer Code',
     smtp_key: 'SMTP Key',
     nid_number: 'NID Number',
     pass_number: 'Passport Number',
+    iccid_serial: 'ICCID / SIM Serial',
+    imsi_number: 'IMSI Number',
+    pin_code: 'SIM PIN Code',
+    puk_code: 'PUK Code',
+    puk2_code: 'PUK2 Code',
+    esim_activation_code: 'eSIM Activation Code',
+    mfs_accounts: 'MFS Accounts (bKash/Nagad)',
+    bank_linked: 'Linked Banks / OTP',
+    linked_account: 'Kept Under Account',
+    linked_account_type: 'Account Type',
+    linked_account_email: 'Account Email / ID',
+    ip_address: 'IP Address (IPv4)',
+    ipv6_address: 'IPv6 Address',
+    private_ip: 'Private IP',
+    ssh_port: 'SSH Port',
+    ssh_user: 'SSH User',
+    ssh_password: 'SSH Password',
+    ssh_key: 'SSH Private Key',
+    dns_provider: 'DNS Provider',
+    nameserver_1: 'Nameserver 1',
+    nameserver_2: 'Nameserver 2',
+    nameserver_3: 'Nameserver 3',
+    nameserver_4: 'Nameserver 4',
+    cname_record: 'CNAME Record',
+    mx_record: 'MX Record',
+    txt_record: 'TXT Records',
+    ssl_provider: 'SSL Provider',
+    ssl_expiry: 'SSL Expiry',
+    whois_privacy: 'WHOIS Privacy',
+    cpu_cores: 'CPU Cores',
+    ram_gb: 'RAM',
+    storage_gb: 'Storage / Disk',
+    os_version: 'OS Version',
     ai_studio_details: 'AI Studio Details',
     supabase_details: 'Supabase Details',
     github_repo: 'GitHub Repository',
@@ -347,11 +519,22 @@ export default function AccountDetails() {
     const title = account.name || account.title || catConfig.label;
     const lines = [
       title,
+      account.linked_account ? `Account: ${account.linked_account} (${account.linked_account_type || 'Owner'})` : '',
+      account.linked_account_email ? `Account Email: ${account.linked_account_email}` : '',
+      account.nid_holder_name ? `NID Owner: ${account.nid_holder_name} (${account.nid_relation || ''})` : '',
+      account.registrar ? `Registrar: ${account.registrar}` : '',
+      account.provider ? `Provider: ${account.provider}` : '',
+      account.operator ? `Operator: ${account.operator}` : '',
+      account.ip_address ? `IP: ${account.ip_address}` : '',
+      account.ssh_user && account.ip_address ? `SSH: ssh ${account.ssh_user}@${account.ip_address} -p ${account.ssh_port || 22}` : '',
+      account.expiry_date ? `Expiry: ${account.expiry_date}` : '',
       account.email ? `Email: ${account.email}` : '',
       account.username ? `User: ${account.username}` : '',
       account.phone ? `Phone: ${account.phone}` : '',
       account.password ? `Pass: ${account.password}` : '',
-      account.link || account.url ? `URL: ${account.link || account.url}` : '',
+      account.link || account.url || account.registrar_url || account.provider_url
+        ? `URL: ${account.link || account.url || account.registrar_url || account.provider_url}`
+        : '',
       account.api_key ? `Key: ${account.api_key}` : '',
     ].filter(Boolean);
     return lines.join('\n') || String(title);
@@ -699,6 +882,33 @@ export default function AccountDetails() {
                       <Copy className="w-3.5 h-3.5" />
                     )}
                   </button>
+                </div>
+              )}
+
+              {(account.linked_account || account.linked_account_email || account.nid_holder_name) && (
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  {(account.linked_account || account.linked_account_email) && (
+                    <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F5F5F7] text-xs">
+                      <UserCheck className="w-3.5 h-3.5 text-[#52525B] shrink-0" />
+                      <span className="text-[#71717A]">Kept under:</span>
+                      <span className="font-semibold text-[#111111]">
+                        {account.linked_account || account.linked_account_email}
+                      </span>
+                      {account.linked_account_type && (
+                        <span className="text-[#71717A]">({account.linked_account_type})</span>
+                      )}
+                    </div>
+                  )}
+                  {account.nid_holder_name && (
+                    <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F5F5F7] text-xs">
+                      <IdCard className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
+                      <span className="text-[#71717A]">NID Owner:</span>
+                      <span className="font-semibold text-[#111111]">{account.nid_holder_name}</span>
+                      {account.nid_relation && (
+                        <span className="text-[#71717A]">({account.nid_relation})</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

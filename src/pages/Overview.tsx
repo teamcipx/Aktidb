@@ -17,6 +17,9 @@ import {
   Image,
   FolderKanban,
   Bookmark,
+  Globe,
+  Server,
+  Smartphone,
 } from 'lucide-react';
 import { logActivity, getActivityLogs, ActivityLog } from '../lib/logger';
 import { Link } from 'react-router-dom';
@@ -40,10 +43,24 @@ export default function Overview() {
   const [freeimgCount, setFreeimgCount] = useState<number | null>(null);
   const [projectCount, setProjectCount] = useState<number | null>(null);
   const [dataVaultCount, setDataVaultCount] = useState<number | null>(null);
+  const [domainsCount, setDomainsCount] = useState<number | null>(null);
+  const [serversCount, setServersCount] = useState<number | null>(null);
+  const [simCount, setSimCount] = useState<number | null>(null);
   const [recentLogs, setRecentLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<'all' | 'cloud' | 'accounts'>('all');
+
+  const getCachedCount = (cacheKey: string) => {
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (!raw) return 0;
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.length : 0;
+    } catch {
+      return 0;
+    }
+  };
 
   useEffect(() => {
     logActivity('DASHBOARD', 'SYSTEM', 'Overview Command Center Accessed', 'User navigated to Overview Dashboard');
@@ -62,6 +79,9 @@ export default function Overview() {
       const { count: freeimg } = await supabase.from('freeimg_api_keys').select('*', { count: 'exact', head: true });
       const { count: project } = await supabase.from('projects').select('*', { count: 'exact', head: true });
       const { count: dv } = await supabase.from('data_vault').select('*', { count: 'exact', head: true });
+      const { count: dom, error: domErr } = await supabase.from('domains').select('*', { count: 'exact', head: true });
+      const { count: srv, error: srvErr } = await supabase.from('servers').select('*', { count: 'exact', head: true });
+      const { count: sim, error: simErr } = await supabase.from('sim_records').select('*', { count: 'exact', head: true });
 
       setFbCount(fb || 0);
       setGmailCount(gmail || 0);
@@ -76,6 +96,9 @@ export default function Overview() {
       setFreeimgCount(freeimg || 0);
       setProjectCount(project || 0);
       setDataVaultCount(dv || 0);
+      setDomainsCount(domErr ? getCachedCount('zxhub_cache_domains') : dom || 0);
+      setServersCount(srvErr ? getCachedCount('zxhub_cache_servers') : srv || 0);
+      setSimCount(simErr ? getCachedCount('zxhub_cache_sim_records') : sim || 0);
 
       const logs = await getActivityLogs(6);
       setRecentLogs(logs);
@@ -101,7 +124,7 @@ export default function Overview() {
     setLoading(true);
     try {
       const tables = [
-        'data_vault', 'projects', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
+        'data_vault', 'projects', 'domains', 'servers', 'sim_records', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
         'github_accounts', 'special_fb_accounts', 'special_gmail_accounts',
         'contact_numbers', 'brevo_accounts', 'vercel_accounts', 'imgbb_api_keys', 'freeimg_api_keys',
       ];
@@ -112,7 +135,16 @@ export default function Overview() {
 
       const allData: Record<string, any[]> = {};
       tables.forEach((table, index) => {
-        allData[table] = responses[index].data || [];
+        if (responses[index].error && (table === 'domains' || table === 'servers' || table === 'sim_records')) {
+          try {
+            const cached = localStorage.getItem(`zxhub_cache_${table}`);
+            allData[table] = cached ? JSON.parse(cached) : [];
+          } catch {
+            allData[table] = [];
+          }
+        } else {
+          allData[table] = responses[index].data || [];
+        }
       });
 
       const dateStr = format(new Date(), 'yyyy-MM-dd');
@@ -165,7 +197,7 @@ export default function Overview() {
     setLoading(true);
     try {
       const tables = [
-        'data_vault', 'projects', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
+        'data_vault', 'projects', 'domains', 'servers', 'sim_records', 'fb_accounts', 'gmail_accounts', 'supabase_accounts',
         'github_accounts', 'special_fb_accounts', 'special_gmail_accounts',
         'contact_numbers', 'brevo_accounts', 'vercel_accounts', 'imgbb_api_keys', 'freeimg_api_keys',
       ];
@@ -176,7 +208,16 @@ export default function Overview() {
 
       const allData: Record<string, any[]> = {};
       tables.forEach((table, index) => {
-        allData[table] = responses[index].data || [];
+        if (responses[index].error && (table === 'domains' || table === 'servers' || table === 'sim_records')) {
+          try {
+            const cached = localStorage.getItem(`zxhub_cache_${table}`);
+            allData[table] = cached ? JSON.parse(cached) : [];
+          } catch {
+            allData[table] = [];
+          }
+        } else {
+          allData[table] = responses[index].data || [];
+        }
       });
 
       exportFullVaultPDF({ allData, tables, includePassword });
@@ -190,6 +231,9 @@ export default function Overview() {
 
   const totalEntries =
     (dataVaultCount || 0) +
+    (domainsCount || 0) +
+    (serversCount || 0) +
+    (simCount || 0) +
     (fbCount || 0) +
     (gmailCount || 0) +
     (supabaseCount || 0) +
@@ -206,12 +250,15 @@ export default function Overview() {
   const statCards = [
     { label: 'Data Vault', count: dataVaultCount, icon: Bookmark, href: '/data-vault', group: 'cloud' },
     { label: 'Projects', count: projectCount, icon: FolderKanban, href: '/add-project', group: 'cloud' },
+    { label: 'Domains', count: domainsCount, icon: Globe, href: '/domains', group: 'cloud' },
+    { label: 'Servers', count: serversCount, icon: Server, href: '/servers', group: 'cloud' },
     { label: 'ImgBB Keys', count: imgbbCount, icon: Image, href: '/imgbb', group: 'cloud' },
     { label: 'FreeImg Keys', count: freeimgCount, icon: Image, href: '/freeimg', group: 'cloud' },
     { label: 'Vercel Cloud', count: vercelCount, icon: Triangle, href: '/add-vercel', group: 'cloud' },
     { label: 'Supabase', count: supabaseCount, icon: Database, href: '/add-supabase', group: 'cloud' },
     { label: 'GitHub', count: githubCount, icon: Github, href: '/add-github', group: 'cloud' },
     { label: 'Brevo Mail', count: brevoCount, icon: Send, href: '/add-brevo', group: 'cloud' },
+    { label: 'SIM Records', count: simCount, icon: Smartphone, href: '/sim-records', group: 'accounts' },
     { label: 'Facebook', count: fbCount, icon: Facebook, href: '/add-fb', group: 'accounts' },
     { label: 'Gmail', count: gmailCount, icon: Mail, href: '/add-gmail', group: 'accounts' },
     { label: 'Contacts', count: contactCount, icon: Phone, href: '/add-contact', group: 'accounts' },
@@ -225,6 +272,9 @@ export default function Overview() {
   const platformChartStats: PlatformStat[] = [
     { name: 'Data Vault', count: dataVaultCount || 0, color: '#18181B' },
     { name: 'Projects', count: projectCount || 0, color: '#3F3F46' },
+    { name: 'Domains', count: domainsCount || 0, color: '#0284C7' },
+    { name: 'Servers', count: serversCount || 0, color: '#4F46E5' },
+    { name: 'SIM Records', count: simCount || 0, color: '#0D9488' },
     { name: 'ImgBB Keys', count: imgbbCount || 0, color: '#0F766E' },
     { name: 'FreeImg Keys', count: freeimgCount || 0, color: '#D97706' },
     { name: 'Facebook', count: fbCount || 0, color: '#2563EB' },

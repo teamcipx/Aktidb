@@ -33,16 +33,64 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
       if (type === 'vercel') table = 'vercel_accounts';
       if (type === 'project' || type === 'projects') table = 'projects';
       if (type === 'data_vault') table = 'data_vault';
+      if (type === 'domains' || type === 'domain') table = 'domains';
+      if (type === 'servers' || type === 'server') table = 'servers';
+      if (type === 'sim_records' || type === 'sim') table = 'sim_records';
       if (type === 'imgbb') table = 'imgbb_api_keys';
       if (type === 'freeimg') table = 'freeimg_api_keys';
 
-      const dataToSave = { ...formData };
+      const dataToSave: Record<string, any> = { ...formData };
       delete dataToSave.created_at;
       delete dataToSave._vault_category;
       delete dataToSave._type;
 
-      const { error: dbError } = await supabase.from(table).update(dataToSave).eq('id', account.id);
-      if (dbError) throw dbError;
+      // Convert empty date strings to null for Postgres DATE columns
+      [
+        'purchase_date',
+        'expiry_date',
+        'ssl_expiry',
+        'nid_dob',
+        'registration_date',
+        'last_recharge_date',
+        'creation_date',
+        'update_date',
+        'dob',
+      ].forEach((dateKey) => {
+        if (dateKey in dataToSave && dataToSave[dateKey] === '') {
+          dataToSave[dateKey] = null;
+        }
+      });
+
+      const isLocal = String(account.id || '').startsWith('local-');
+      if (!isLocal) {
+        const { error: dbError } = await supabase.from(table).update(dataToSave).eq('id', account.id);
+        if (dbError) {
+          // Graceful local cache fallback if new tables aren't migrated yet
+          if (table === 'domains' || table === 'servers' || table === 'sim_records') {
+            const cacheKey = `zxhub_cache_${table}`;
+            const cached = localStorage.getItem(cacheKey);
+            const list = cached ? JSON.parse(cached) : [];
+            if (Array.isArray(list)) {
+              localStorage.setItem(
+                cacheKey,
+                JSON.stringify(list.map((item) => (String(item.id) === String(account.id) ? { ...item, ...dataToSave } : item)))
+              );
+            }
+          } else {
+            throw dbError;
+          }
+        }
+      } else {
+        const cacheKey = `zxhub_cache_${table}`;
+        const cached = localStorage.getItem(cacheKey);
+        const list = cached ? JSON.parse(cached) : [];
+        if (Array.isArray(list)) {
+          localStorage.setItem(
+            cacheKey,
+            JSON.stringify(list.map((item) => (String(item.id) === String(account.id) ? { ...item, ...dataToSave } : item)))
+          );
+        }
+      }
 
       logActivity(
         'UPDATE',
@@ -102,7 +150,18 @@ export default function EditRecordModal({ account, type, onClose, onSave }: any)
             {Object.keys(account).map((key) => {
               if (excludeFields.includes(key) || key === 'status') return null;
 
-              const isNote = key === 'note' || key === 'description';
+              const isNote = [
+                'note',
+                'description',
+                'ssh_key',
+                'firewall_rules',
+                'hosted_domains',
+                'subdomains',
+                'txt_record',
+                'vpn_details',
+                'rdp_details',
+                'nid_address',
+              ].includes(key);
 
               return (
                 <div key={key} className={cn('flex flex-col gap-1.5', isNote && 'sm:col-span-2')}>
